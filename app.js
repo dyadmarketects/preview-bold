@@ -468,8 +468,15 @@
      Click any card: it turns to the front, then flips over (180deg) while growing to reveal the answers on its back. ================= */
   (() => {
     const wheel = $('.wheel'); if (!wheel) return;
-    const stage = $('.wheel__stage', wheel), rot = $('.wheel__rot', stage), cards = $$('.wcard', stage), tabs = $$('.wheel__tab', wheel);
+    const stage = $('.wheel__stage', wheel), rot = $('.wheel__rot', stage), real = $$('.wcard', stage), tabs = $$('.wheel__tab', wheel);
     const ring = $('.wheel__ring circle', stage), cursor = $('.wheel__cursor', stage);
+    // a short list is repeated around the wheel so it always looks full; the copies are hidden from screen readers and the keyboard
+    const M = real.length, cards = real.slice();
+    while (cards.length < 6) real.forEach(c => {
+      const k = c.cloneNode(true); k.dataset.i = cards.length; k.setAttribute('aria-hidden', 'true'); k.removeAttribute('aria-labelledby');
+      $$('[id]', k).forEach(el => el.removeAttribute('id')); $$('button,a', k).forEach(el => { el.tabIndex = -1; });
+      rot.appendChild(k); cards.push(k);
+    });
     const N = cards.length, mod = (a, n) => ((a % n) + n) % n;
     const G = { p: 0, R: 1000, step: 21, spread: 500, top: 70, ch: 500, cur: 0, intro: reduced ? 1 : 0 };
     let target = null, hover = false, drag = null, vel = 0, hold = 0, inView = false, open = false, last = performance.now();
@@ -504,14 +511,15 @@
         if (Math.abs(d) < bd) { bd = Math.abs(d); best = i; }
         if (vis && !reduced) $$('[data-depth]', c).forEach(el => { el.style.translate = `${(-d * +el.dataset.depth * 30).toFixed(1)}px 0`; });
       });
-      if (best !== G.cur || !tabs[best].classList.contains('on')) tabs.forEach((t, i) => t.classList.toggle('on', i === best));
+      if (best !== G.cur || !tabs[best % M].classList.contains('on')) tabs.forEach((t, i) => t.classList.toggle('on', i === best % M));
       G.cur = best;
     }
     const goTo = i => { const d = mod(i - G.p + N / 2, N) - N / 2; target = G.p + d; vel = 0; hold = performance.now() + 3500; };
+    const goKind = i => { let b = i, bd = 99; for (let k = i; k < N; k += M) { const d = Math.abs(mod(k - G.p + N / 2, N) - N / 2); if (d < bd) { bd = d; b = k; } } goTo(b); };   // nearest copy of a service
     const nudge = dir => { const base = target !== null ? target : Math.round(G.p); target = base + dir; vel = 0; hold = performance.now() + 3500; };
     $('.wheel__arrow--prev', stage).addEventListener('click', () => nudge(-1));
     $('.wheel__arrow--next', stage).addEventListener('click', () => nudge(1));
-    tabs.forEach((t, i) => t.addEventListener('click', () => goTo(i)));
+    tabs.forEach((t, i) => t.addEventListener('click', () => goKind(i)));
     cards.forEach(c => {
       c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
       c.addEventListener('pointerleave', () => { hover = false; });
@@ -591,7 +599,7 @@
       front.innerHTML = ''; const fin = inn.cloneNode(true); fin.style.cssText = `width:${cw}px;height:${ch}px;transform:scale(${fw / cw});transition:none`;
       fin.className = 'wcard__in'; const wrap = document.createElement('div'); wrap.className = srcCard.className.replace('wcard ', 'wcard wcard--flip '); wrap.style.cssText = 'position:absolute;inset:0;transform:none;visibility:visible;margin:0;width:auto;left:0;top:0'; wrap.appendChild(fin); front.appendChild(wrap);
       $$('[data-depth]', fin).forEach(el => el.style.translate = '');
-      body.innerHTML = ''; body.appendChild($('#qa-' + i).content.cloneNode(true)); back.scrollTop = 0;
+      body.innerHTML = ''; body.appendChild($('#qa-' + (i % M)).content.cloneNode(true)); back.scrollTop = 0;
       flip.hidden = false; if (lenis) lenis.stop(); cursor && cursor.classList.remove('on');
       srcCard.style.opacity = '0';
       const sx = r.left + r.width / 2 - (fl + fw / 2), sy = r.top + r.height / 2 - (ft + fh / 2), s0 = r.width / fw;
