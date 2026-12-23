@@ -308,3 +308,5 @@
 @media (max-width:860px){.sh__art{margin-bottom:10px}}
 .band .split .band__art{width:100%;max-width:470px;margin-inline:auto}
 .band .split>div:not(.band__art){position:relative;z-index:3}
+.nav__link{white-space:nowrap}
+@media (min-width:861px) and (max-width:1200px){.sub .nav .brand__word{max-width:0!important;opacity:0;overflow:hidden;margin-left:-12px}.sub .nav__link{padding-inline:12px}}
