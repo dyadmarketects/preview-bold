@@ -926,4 +926,12 @@
   let touched = false; ['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, () => { touched = true; }, { passive: true, once: true }));
   window.addEventListener('load', () => { if (!touched) { window.scrollTo(0, 0); if (lenis) lenis.scrollTo(0, { immediate: true }); } ScrollTrigger.refresh(); });
   window.addEventListener('pageshow', e => { if (e.persisted) { window.scrollTo(0, 0); if (lenis) lenis.scrollTo(0, { immediate: true }); } });
+
+  /* arriving from an inner page's link: go to that section once the page has its full height */
+  if (window.__go) addEventListener('load', () => setTimeout(() => {
+    const el = $(window.__go); if (!el) return;
+    const go = () => window.__seek(el.getBoundingClientRect().top + window.scrollY - 60);
+    if (hasGsap) ScrollTrigger.refresh();
+    go(); setTimeout(go, 500); setTimeout(go, 1200);
+  }, 250));
 })();

@@ -3,7 +3,8 @@
 <head>
 <script>/* always open at the hero: no restored scroll position or #hash jump on refresh */
 if('scrollRestoration' in history)history.scrollRestoration='manual';
-if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+/* except when an inner page links straight to a section, such as Request a visit */
+if(location.hash){var n=performance.getEntriesByType('navigation')[0];if(/^#[\w-]+$/.test(location.hash)&&n&&n.type==='navigate'&&document.referrer.indexOf(location.origin)===0)window.__go=location.hash;history.replaceState(null,'',location.pathname+location.search)}
 window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
 
 <meta charset="utf-8">
@@ -66,7 +67,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
               <a href="inlays-and-onlays/">Inlays &amp; onlays</a>
               <a href="dental-fillings/">Fillings</a>
               <a href="partial-dentures/">Partial dentures</a>
-              <a href="root-canal-therapy/">Root canal therapy</a>
+              <a href="restorative-dentistry/#root-canal-therapy">Root canal therapy</a>
             </div>
             <div class="dd__col">
               <p class="dd__h">Gum therapy</p>
@@ -113,7 +114,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
         <a href="inlays-and-onlays/">Inlays &amp; onlays</a>
         <a href="dental-fillings/">Fillings</a>
         <a href="partial-dentures/">Partial dentures</a>
-        <a href="root-canal-therapy/">Root canal therapy</a>
+        <a href="restorative-dentistry/#root-canal-therapy">Root canal therapy</a>
         <a href="gum-therapy/">Gum therapy</a>
         <a href="scaling-and-root-planing/">Scaling &amp; root planing</a>
         <a href="antibiotic-therapy/">Antibiotic therapy</a>
@@ -199,7 +200,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
           <span class="ln ln--mix"><span class="w w--thin">meets</span> <em class="w">wellbeing.</em></span>
         </h1>
         <svg class="scrib scrib--hero" viewBox="0 0 440 34" aria-hidden="true"><path class="scrib__a" pathLength="1" d="M4 18 C90 8 200 6 300 12 S410 22 436 20"/><path class="scrib__b" pathLength="1" d="M28 30 C120 22 250 20 360 26"/></svg>
-        <p class="hero__lede" data-hero-in>Advanced, restorative dentistry in Albuquerque that looks at the whole you. Personal, progressive, and built around how you want to live.</p>
+        <p class="hero__lede" data-hero-in>Albuquerque dentist Dr. Kyle Henry takes a more complete view of your oral health. Personal, progressive, and built around how you want to live.</p>
         <div class="hero__ctas" data-hero-in>
           <a class="btn btn--accent hero__btn" href="#contact">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
           <a class="btn btn--line hero__btn" href="#care">Find your care <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 4v8M4.5 8.5L8 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
@@ -208,7 +209,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
       </div>
     </div>
     <div class="trust trust--hero">
-          <ul class="avatars" aria-hidden="true" data-hero-in><li><img src="img/t-karen.webp" alt=""></li><li><img src="img/t-kelly.webp" alt=""></li><li><img src="img/t-drhenry.webp" alt=""></li><li><img src="img/t-miranda.webp" alt=""></li></ul>
+          <ul class="avatars" aria-hidden="true" data-hero-in><li><img src="img/t-karen.webp" alt=""></li><li><img src="img/t-kelly.webp" alt=""></li><li><img src="img/t-drhenry.webp" alt=""></li><li><img src="img/t-elvia.webp" alt=""></li></ul>
           <p data-hero-in><strong>Trusted by Albuquerque smiles</strong><span>13 years of clinical practice</span></p>
         </div>
 
@@ -286,7 +287,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
     <header class="sec-head svc-head">
       <div>
         <p class="eyebrow">What we do</p>
-        <h2 id="care-h" class="h2">Advanced, restorative &amp; <em>comprehensive</em> dentistry.</h2>
+        <h2 id="care-h" class="h2">Advanced, restorative &amp; <em>comprehensive</em> dentistry in Albuquerque.</h2>
       </div>
       <div>
         <p class="lede">Four areas of care, one personal plan. Turn the wheel, then open <b>Questions, answered</b> on any card for the details. No jargon, no pressure.</p>
@@ -378,7 +379,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
             <div class="acc__item"><button class="acc__btn" aria-expanded="false">Inlays &amp; onlays<i></i></button><div class="acc__panel"><div><p>Custom restorations that repair moderately damaged teeth while preserving more natural tooth structure than a traditional crown.</p><a class="link" href="inlays-and-onlays/">Read more <i aria-hidden="true">&rarr;</i></a></div></div></div>
             <div class="acc__item acc__extra"><button class="acc__btn" aria-expanded="false">Fillings<i></i></button><div class="acc__panel"><div><p>A durable, tooth-colored composite repairs decay, small fractures, or worn enamel, and blends naturally with your smile.</p><a class="link" href="dental-fillings/">Read more <i aria-hidden="true">&rarr;</i></a></div></div></div>
             <div class="acc__item acc__extra"><button class="acc__btn" aria-expanded="false">Partial dentures<i></i></button><div class="acc__panel"><div><p>A removable appliance that replaces multiple missing teeth when some natural teeth remain, custom-designed to fit comfortably.</p><a class="link" href="partial-dentures/">Read more <i aria-hidden="true">&rarr;</i></a></div></div></div>
-            <div class="acc__item acc__extra"><button class="acc__btn" aria-expanded="false">Root canal therapy<i></i></button><div class="acc__panel"><div><p>When a tooth is infected or inflamed inside, root canal treatment may help save it. We coordinate closely with trusted endodontic specialists.</p><a class="link" href="root-canal-therapy/">Read more <i aria-hidden="true">&rarr;</i></a></div></div></div>
+            <div class="acc__item acc__extra"><button class="acc__btn" aria-expanded="false">Root canal therapy<i></i></button><div class="acc__panel"><div><p>When a tooth is infected or inflamed inside, root canal treatment may help save it. We coordinate closely with trusted endodontic specialists.</p><a class="link" href="restorative-dentistry/#root-canal-therapy">Read more <i aria-hidden="true">&rarr;</i></a></div></div></div>
             <button class="acc__morebtn" aria-expanded="false"><span>+ 3 more treatments</span></button>
           </div>
     <div class="qa__actions">
@@ -634,19 +635,19 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
   <div class="car" data-car>
     <button class="arrow car__btn car__btn--prev" data-dir="-1" aria-label="Previous"><svg viewBox="0 0 16 16"><path d="M12 8H4M7.5 4.5L4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="persp__track car__track" tabindex="0" aria-label="Videos and articles">
-      <a class="pv c-red" href="#perspectives"><span class="pv-art"><img class="float" src="img/stretch_smile.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Dental implants &middot; video</span><b>Dental Implants Explained: Why They're the Gold Standard for Missing Teeth &amp; Long-Term Jaw Health</b><span class="pv-x">Dental implants aren't just cosmetic. They're the only tooth replacement that helps preserve your jawbone and restores full structural function.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
-      <a class="pv c-yel" href="#perspectives"><span class="pv-art"><img class="bob" src="img/blue_lips_man.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Partial dentures &middot; video</span><b>Partial Dentures vs Implants vs Bridges: When a Removable Partial Is Actually the Smart Option</b><span class="pv-x">When people lose one or more teeth, the first concern is often appearance. Missing teeth affect much more than cosmetics.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
-      <a class="pv c-paper" href="#perspectives"><span class="pv-art"><img class="float b" src="img/red_circle_woman.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Periodontal disease &middot; video</span><b>Did Your Parents Give You Gum Disease? The Genetic Link Nobody Talks About at the Dentist</b><span class="pv-x">Most people think gum disease is caused only by poor brushing or skipping dental visits. There's another factor that often goes unnoticed.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
-      <a class="pv c-gold" href="#perspectives"><span class="pv-art"><img class="bob" src="img/lips_head_woman.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Bridges &middot; video</span><b>Dental Bridges Explained: When a Bridge Is the Right Call &amp; What You Need to Know Before You Decide</b><span class="pv-x">A missing tooth can affect how you chew, speak, and smile, and over time much more than appearance.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
-      <a class="pv c-red" href="#perspectives"><span class="pv-art"><img class="float" src="img/green_lips_man.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Gum health &middot; patient story</span><b>Why Expensive Dental Work Fails Without This Foundation: A Real Patient Story</b><span class="pv-x">Crowns, veneers, bridges and implants restore function and appearance, but there's one foundation they all depend on.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
-      <a class="pv c-yel" href="#perspectives"><span class="pv-art"><img class="float c" src="img/dentist_mouthhead.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Periodontal disease &middot; video</span><b>The Silent Bacteria Destroying Your Gums &amp; Bone Right Now, and How to Stop It</b><span class="pv-x">Gum disease is one of the top three chronic health conditions in the United States, alongside heart disease and diabetes.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
-      <a class="pv c-paper" href="#perspectives"><span class="pv-art"><img class="bob" src="img/mirror_smile.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Periodontal disease &middot; video</span><b>Gum Disease Is Destroying Your Jawbone Right Now: Here's How to Stop It Before It's Too Late</b><span class="pv-x">Healthy gums are just as important as white, straight teeth, and in many cases even more important.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
+      <a class="pv c-red" href="perspectives/"><span class="pv-art"><img class="float" src="img/stretch_smile.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Dental implants &middot; video</span><b>Dental Implants Explained: Why They're the Gold Standard for Missing Teeth &amp; Long-Term Jaw Health</b><span class="pv-x">Dental implants aren't just cosmetic. They're the only tooth replacement that helps preserve your jawbone and restores full structural function.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
+      <a class="pv c-yel" href="perspectives/"><span class="pv-art"><img class="bob" src="img/blue_lips_man.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Partial dentures &middot; video</span><b>Partial Dentures vs Implants vs Bridges: When a Removable Partial Is Actually the Smart Option</b><span class="pv-x">When people lose one or more teeth, the first concern is often appearance. Missing teeth affect much more than cosmetics.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
+      <a class="pv c-paper" href="perspectives/"><span class="pv-art"><img class="float b" src="img/red_circle_woman.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Periodontal disease &middot; video</span><b>Did Your Parents Give You Gum Disease? The Genetic Link Nobody Talks About at the Dentist</b><span class="pv-x">Most people think gum disease is caused only by poor brushing or skipping dental visits. There's another factor that often goes unnoticed.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
+      <a class="pv c-gold" href="perspectives/"><span class="pv-art"><img class="bob" src="img/lips_head_woman.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Bridges &middot; video</span><b>Dental Bridges Explained: When a Bridge Is the Right Call &amp; What You Need to Know Before You Decide</b><span class="pv-x">A missing tooth can affect how you chew, speak, and smile, and over time much more than appearance.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
+      <a class="pv c-red" href="perspectives/"><span class="pv-art"><img class="float" src="img/green_lips_man.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Gum health &middot; patient story</span><b>Why Expensive Dental Work Fails Without This Foundation: A Real Patient Story</b><span class="pv-x">Crowns, veneers, bridges and implants restore function and appearance, but there's one foundation they all depend on.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
+      <a class="pv c-yel" href="perspectives/"><span class="pv-art"><img class="float c" src="img/dentist_mouthhead.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Periodontal disease &middot; video</span><b>The Silent Bacteria Destroying Your Gums &amp; Bone Right Now, and How to Stop It</b><span class="pv-x">Gum disease is one of the top three chronic health conditions in the United States, alongside heart disease and diabetes.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
+      <a class="pv c-paper" href="perspectives/"><span class="pv-art"><img class="bob" src="img/mirror_smile.webp" alt="" loading="lazy"><i class="play" aria-hidden="true"></i></span><span class="pv-k">Periodontal disease &middot; video</span><b>Gum Disease Is Destroying Your Jawbone Right Now: Here's How to Stop It Before It's Too Late</b><span class="pv-x">Healthy gums are just as important as white, straight teeth, and in many cases even more important.</span><span class="pv-more">Watch &amp; read <i aria-hidden="true">&rarr;</i></span></a>
     </div>
     <button class="arrow car__btn car__btn--next" data-dir="1" aria-label="Next"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <div class="wrap persp__foot">
     <a class="btn btn--accent" href="#contact">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-    <a class="link" href="#perspectives">See all perspectives <i aria-hidden="true">&rarr;</i></a>
+    <a class="link" href="perspectives/">See all perspectives <i aria-hidden="true">&rarr;</i></a>
   </div>
 </section>
 
@@ -904,7 +905,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
     <div class="foot__cols">
       <div><h4>Who we are</h4><a href="dr-kyle-henry/">Meet Dr. Kyle Henry</a><a href="our-team/">Our team</a><a href="wellness-blueprint/">The Wellness Blueprint</a><a href="perspectives/">Perspectives</a></div>
       <div><h4>Surgical</h4><a href="surgical-dentistry/">Surgical dentistry</a><a href="tooth-extractions/">Tooth extractions</a><a href="dental-implants/">Dental implants</a><a href="bone-grafting/">Bone grafting</a><a href="periodontal-surgery/">Periodontal surgery</a></div>
-      <div><h4>Restorative</h4><a href="restorative-dentistry/">Restorative dentistry</a><a href="full-mouth-reconstruction/">Full-mouth reconstruction</a><a href="dental-crowns/">Crowns</a><a href="dental-bridges/">Bridges</a><a href="inlays-and-onlays/">Inlays &amp; onlays</a><a href="dental-fillings/">Fillings</a><a href="partial-dentures/">Partial dentures</a><a href="root-canal-therapy/">Root canal therapy</a></div>
+      <div><h4>Restorative</h4><a href="restorative-dentistry/">Restorative dentistry</a><a href="full-mouth-reconstruction/">Full-mouth reconstruction</a><a href="dental-crowns/">Crowns</a><a href="dental-bridges/">Bridges</a><a href="inlays-and-onlays/">Inlays &amp; onlays</a><a href="dental-fillings/">Fillings</a><a href="partial-dentures/">Partial dentures</a><a href="restorative-dentistry/#root-canal-therapy">Root canal therapy</a></div>
       <div><h4>Gum health &amp; comfort</h4><a href="gum-therapy/">Gum therapy</a><a href="scaling-and-root-planing/">Scaling &amp; root planing</a><a href="antibiotic-therapy/">Antibiotic therapy</a><a href="laser-gum-therapy/">Laser gum therapy</a><a href="oral-conscious-sedation/">Oral conscious sedation</a></div>
       <div><h4>New patients</h4><a href="your-first-visit/">Your first visit</a><a href="fee-for-service/">Fee-for-service dentistry</a><a href="fee-for-service/">Payment options</a><a href="#contact">Contact us</a></div>
     </div>
@@ -916,7 +917,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
 <script src="vendor/gsap.min.js" defer></script>
 <script src="vendor/ScrollTrigger.min.js" defer></script>
 <script src="vendor/lenis.min.js" defer></script>
-<script src="app.js?v=20261222a" defer></script>
+<script src="app.js?v=20261223a" defer></script>
 <script type="module" src="gl.js?v=20261221n"></script>
 </body>
 </html>
