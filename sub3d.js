@@ -16,8 +16,9 @@ async function start() {
   scene.environment = new T.PMREMGenerator(R).fromScene(new T.RoomEnvironment(), .04).texture;
   const key = new T.DirectionalLight(0xfff3e2, 2.1); key.position.set(3, 5, 6); scene.add(key);
   const rim = new T.PointLight(0xffc94a, 30, 22); rim.position.set(-3, 1.5, 3); scene.add(rim);
+  if (kind === 'floss') { R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = .82; rim.color.set(0xffffff); rim.intensity = 10; key.intensity = 1.5; }
   const L = new T.GLTFLoader(); L.setMeshoptDecoder(T.MeshoptDecoder);
-  let g; try { g = await L.loadAsync(new URL(kind + '.glb?v=2', base).href); } catch (e) { return; }
+  let g; try { g = await L.loadAsync(new URL(kind + '.glb?v=3', base).href); } catch (e) { return; }
   const box = new T.Box3().setFromObject(g.scene), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
   g.scene.position.sub(c);
   const unit = new T.Group(); unit.add(g.scene); unit.scale.setScalar(1 / Math.max(sz.x, sz.y, sz.z));
@@ -57,27 +58,35 @@ async function start() {
     const cv = new T.CatmullRomCurve3(pts); parts.beam = [[.007, 0xffffff, 1], [.024, 0xef4748, .42]].map(([r, col, o]) => { const m = new T.Mesh(new T.TubeGeometry(cv, 600, r, 8), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: o, toneMapped: false, depthWrite: o === 1 })); rig.add(m); return m; });
   }
   if (build === 'duo') { // the floss keeps the brush company
-    try { const f = await L.loadAsync(new URL('toothbrush.glb?v=2', base).href), b2 = new T.Box3().setFromObject(f.scene), s2 = b2.getSize(new T.Vector3()); f.scene.position.sub(b2.getCenter(new T.Vector3())); const u2 = new T.Group(); u2.add(f.scene); u2.scale.setScalar(1.18 / s2.y); u2.position.set(.5, .05, -.12); u2.rotation.z = -.16; unit.scale.multiplyScalar(.8); unit.position.x = -.16; rig.add(u2); } catch (e) {}
+    try { const f = await L.loadAsync(new URL('toothbrush.glb?v=3', base).href), b2 = new T.Box3().setFromObject(f.scene), s2 = b2.getSize(new T.Vector3()); f.scene.position.sub(b2.getCenter(new T.Vector3())); const u2 = new T.Group(); u2.add(f.scene); u2.scale.setScalar(1.12 / s2.y); u2.position.set(.56, .06, -.3); u2.rotation.z = -.2; parts.brush = u2; rig.add(u2); } catch (e) {}
   }
+  const spin = kind === 'floss' ? floss(unit) : null;
   rig.add(unit);
   const A = document.querySelector('.sh__m') || document.querySelector('.sh__art'), B = document.querySelector('.say__a');
-  let W = 0, H = 0, sx = 0, sy = 0, mx = 0, my = 0; const t0 = performance.now();
+  const born = { t: 0 }; let W = 0, H = 0, sx = 0, sy = 0, mx = 0, my = 0; const t0 = performance.now();
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
   let on = true; new IntersectionObserver(e => { on = e[0].isIntersecting; }).observe(fl);
   layer.classList.add('ready');
+  /* the entrance starts when the model is really on screen, however long it took to download */
+  const arrive = () => { if (RM) return 1; const n = window.__now ? window.__now() : performance.now(); if (!born.t) born.t = n + 60; return cl((n - born.t) / 2300); };
+  const back = v => 1 + 2.2 * (v - 1) ** 3 + 1.2 * (v - 1) ** 2, out = v => 1 - (1 - v) ** 4;
+  /* face front, turn to show the roll, pause, come back round */
+  const turn = t => { const u = (t % 10) / 10, n = Math.floor(t / 10); return (n + (u < .34 ? 0 : u < .5 ? .5 * ez((u - .34) / .16) : u < .78 ? .5 : .5 + .5 * ez((u - .78) / .22))) * Math.PI * 2; };
   const draw = () => {
     const w = layer.clientWidth, h = layer.clientHeight, lay = layer.getBoundingClientRect();
     if (w !== W || h !== H) { W = w; H = h; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-    const t = RM ? 0 : (performance.now() - t0) / 1000, a = A.getBoundingClientRect(), b = B ? B.getBoundingClientRect() : a;
+    const now = window.__now ? window.__now() : performance.now(), t = RM ? 0 : (now - t0) / 1000, a = A.getBoundingClientRect(), b = B ? B.getBoundingClientRect() : a;
     const ay = a.top + a.height / 2 + scrollY, by = b.top + b.height / 2 + scrollY;
     const s0 = Math.max(0, ay - innerHeight * .5), s1 = Math.max(s0 + 1, by - innerHeight * .5), k = ez(cl((scrollY - s0) / (s1 - s0)));
     const px = mix(a.left + a.width / 2, b.left + b.width / 2, k) - lay.left, py = mix(a.top + a.height / 2, b.top + b.height / 2, k) - lay.top;
-    const size = mix(a.width * .8 * big, b.width * .94, k), vh = 2 * cam.position.z * Math.tan(cam.fov * Math.PI / 360), I = S.intro;
+    const size = mix(a.width * .8 * big, b.width * .94, k), vh = 2 * cam.position.z * Math.tan(cam.fov * Math.PI / 360), I = arrive();
     sx += (mx - sx) * .06; sy += (my - sy) * .06;
-    rig.position.set((px - W / 2) / H * vh, -(py - H / 2) / H * vh + Math.sin(t * 1.1) * .045, 0);
-    rig.scale.setScalar(Math.max(.0001, size / H * vh * (.15 + .85 * I)));
+    rig.position.set((px - W / 2) / H * vh, -(py - H / 2) / H * vh + Math.sin(t * 1.1) * .045 - (1 - out(I)) * size / H * vh * .95 + Math.sin(I * Math.PI) * .12, (1 - out(I)) * -2.5);
+    rig.position.x += Math.sin((1 - out(I)) * Math.PI) * size / H * vh * .34;
+    rig.scale.setScalar(Math.max(.0001, size / H * vh * (.12 + .88 * back(I))));
     const sway = kind === 'sleep-mask' || kind === 'denture' || kind === 'floss' || kind === 'implant-cutaway' ? Math.sin(t * .55) * .55 : t * .32;
-    rig.rotation.set(tilt[0] + sy * .35, tilt[1] + sway + k * Math.PI * (kind === 'sleep-mask' ? 2 : 2) + sx * .6 - (1 - I) * 5, tilt[2] + Math.sin(t * .7) * .05);
+    rig.rotation.set(tilt[0] + sy * .35, tilt[1] + sway + k * Math.PI * (kind === 'sleep-mask' ? 2 : 2) + sx * .6 - (1 - out(I)) * Math.PI * 3.5, tilt[2] + Math.sin(t * .7) * .05 + (1 - out(I)) * .7);
+    if (spin) { rig.rotation.y = tilt[1] * .5 + Math.sin(t * .6) * .16 + sx * .6 - (1 - out(I)) * Math.PI * 2; unit.rotation.y = turn(Math.max(0, (now - born.t) / 1000 - 1.2)) + k * Math.PI * 2; spin.rotation.z = -t * .9; if (parts.brush) parts.brush.rotation.y = -.4 + Math.sin(t * .5) * .5; }
     const p = cl(.12 + I * .3 + k * 1.1);
     if (parts.lid) parts.lid.position.y = (build === 'cap' ? .43 : .2) * (1 - ez(cl(k * 1.7)));
     if (parts.mid) parts.mid.position.y = .36 * (1 - ez(cl(k * 1.7)));
@@ -87,9 +96,45 @@ async function start() {
     rig.updateMatrixWorld(true);
     clips.forEach(q => q.l.forEach((pl, i) => q.w[i].copy(pl).applyMatrix4(q.h.matrixWorld)));
     const gone = cl((innerHeight * .42 - (b.top + b.height / 2)) / (innerHeight * .3));
-    R.domElement.style.opacity = (cl(I * 3) * mix(1, .62, k) * (1 - gone) * (mob() ? 1 - .72 * Math.sin(k * Math.PI) ** .7 : 1)).toFixed(3);
+    R.domElement.style.opacity = (cl(I * 5) * mix(1, .62, k) * (1 - gone) * (mob() ? 1 - .72 * Math.sin(k * Math.PI) ** .7 : 1)).toFixed(3);
     R.render(scene, cam);
   };
   window.__draw = draw;
   const loop = () => { if (!window.__hold) requestAnimationFrame(loop); if (on && !document.hidden) draw(); }; loop();
+}
+
+/* see-through mint plastic with a real spool of floss turning inside it */
+function floss(unit) {
+  const src = []; unit.traverse(o => { if (o.isMesh) src.push(o); });
+  src[0].geometry.computeBoundingBox(); const bb = src[0].geometry.boundingBox, bc = bb.getCenter(new T.Vector3()), bw = (bb.max.y - bb.min.y);
+  const shell = side => m0 => {
+    const m = new T.MeshPhysicalMaterial({ map: m0.map, normalMap: m0.normalMap, roughnessMap: m0.roughnessMap, roughness: .55, metalness: 0, clearcoat: 1, clearcoatRoughness: .07, envMapIntensity: .8, transparent: true, side, depthWrite: side === T.FrontSide });
+    m.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO; varying vec3 vN0;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO = position; vN0 = normal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO; varying vec3 vN0;').replace('#include <map_fragment>', `#include <map_fragment>
+        float gr = smoothstep(.02, .12, diffuseColor.g - diffuseColor.r);
+        float rear = smoothstep(.0, -.3, vN0.z) * (1. - smoothstep(.3, .34, abs(vO.x - (${bc.x.toFixed(5)})) / ${bw.toFixed(5)}));
+        float pl = max(gr, rear);
+        vec3 mint = vec3(.13, .66, .50) * mix(.86, 1.12, dot(diffuseColor.rgb, vec3(.333)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, mint, pl * .8);
+        diffuseColor.a = mix(1., ${side === T.FrontSide ? '.6' : '.75'}, pl);`);
+    };
+    return m;
+  };
+  src.forEach(o => { const m0 = o.material, b = o.clone(); b.material = shell(T.BackSide)(m0); b.renderOrder = 1; o.material = shell(T.FrontSide)(m0); o.renderOrder = 3; o.parent.add(b); });
+  const cv = document.createElement('canvas'); cv.width = 8; cv.height = 1024; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 8, 1024); for (let y = 0; y < 1024; y += 16) { const g = cx.createLinearGradient(0, y, 0, y + 16); g.addColorStop(0, '#7fb8a8'); g.addColorStop(.3, '#fff'); g.addColorStop(.75, '#fff'); g.addColorStop(1, '#7fb8a8'); cx.fillStyle = g; cx.fillRect(0, y, 8, 16); }
+  const thread = new T.CanvasTexture(cv); thread.colorSpace = T.SRGBColorSpace; thread.anisotropy = 8;
+  const roll = new T.Group(), white = new T.MeshStandardMaterial({ color: 0xffffff, map: thread, roughness: .7, envMapIntensity: .9 }), core = new T.MeshStandardMaterial({ color: 0x13a2a8, roughness: .4 });
+  const rad = .235, dep = .1, pts = [[.06, -dep / 2]];
+  for (let i = 0; i <= 13; i++) { const x = .075 + (rad - .075) * i / 13; pts.push([x, -dep / 2 - .006 * (i % 2)]); }
+  for (let i = 0; i <= 16; i++) pts.push([rad + .006 * (i % 2), -dep / 2 + dep * i / 16]);
+  for (let i = 13; i >= 0; i--) { const x = .075 + (rad - .075) * i / 13; pts.push([x, dep / 2 + .006 * (i % 2)]); }
+  pts.push([.06, dep / 2]);
+  const wound = new T.Mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), 72), white); wound.rotation.x = Math.PI / 2;
+  const hub = new T.Mesh(new T.CylinderGeometry(.062, .062, dep + .03, 40), core); hub.rotation.x = Math.PI / 2;
+  const spoke = new T.Mesh(new T.CylinderGeometry(.011, .011, .1, 10), new T.MeshStandardMaterial({ color: 0xffffff })); spoke.position.z = -dep / 2 - .018;
+  roll.add(wound, hub, spoke);
+  const hold = new T.Group(); hold.position.set(0, -.13, 0); hold.add(roll);
+  const inv = 1 / unit.scale.y; hold.scale.setScalar(inv); hold.position.multiplyScalar(inv); unit.add(hold);
+  return roll;
 }
