@@ -21,6 +21,7 @@ async function start() {
   let g; try { g = await L.loadAsync(new URL(kind + '.glb?v=3', base).href); } catch (e) { return; }
   const box = new T.Box3().setFromObject(g.scene), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
   g.scene.position.sub(c);
+  if (kind === 'floss') g.scene.position.x -= .0606 * Math.max(sz.x, sz.y, sz.z); // centre on the canister, not canister plus dangling string
   const unit = new T.Group(); unit.add(g.scene); unit.scale.setScalar(1 / Math.max(sz.x, sz.y, sz.z));
   const enamel = (o = {}) => new T.MeshPhysicalMaterial({ color: 0xf8f4ec, roughness: .22, clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: 1.1, ...o });
   const paint = (root, fn) => root.traverse(o => { if (o.isMesh) o.material = fn(o.material); });
