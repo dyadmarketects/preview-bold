@@ -17,7 +17,7 @@ async function start() {
   const key = new T.DirectionalLight(0xfff3e2, 2.1); key.position.set(3, 5, 6); scene.add(key);
   const rim = new T.PointLight(0xffc94a, 30, 22); rim.position.set(-3, 1.5, 3); scene.add(rim);
   const L = new T.GLTFLoader(); L.setMeshoptDecoder(T.MeshoptDecoder);
-  let g; try { g = await L.loadAsync(new URL(kind + '.glb', base).href); } catch (e) { return; }
+  let g; try { g = await L.loadAsync(new URL(kind + '.glb?v=2', base).href); } catch (e) { return; }
   const box = new T.Box3().setFromObject(g.scene), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
   g.scene.position.sub(c);
   const unit = new T.Group(); unit.add(g.scene); unit.scale.setScalar(1 / Math.max(sz.x, sz.y, sz.z));
@@ -25,7 +25,7 @@ async function start() {
   const paint = (root, fn) => root.traverse(o => { if (o.isMesh) o.material = fn(o.material); });
   const isTooth = kind === 'tooth';
   if (isTooth) paint(unit, m => enamel({ map: m.map || null }));
-  else paint(unit, m => { m.envMapIntensity = 1.25; m.side = T.DoubleSide; if (kind === 'floss') { m.roughness = .42; m.metalness = 0; m.color.setRGB(1.5, 1.75, 1.7); m.transparent = false; m.opacity = 1; m.depthWrite = true; if (m.transmission) m.transmission = 0; } return m; });
+  else paint(unit, m => { m.envMapIntensity = 1.2; if (m.map) m.map.anisotropy = R.capabilities.getMaxAnisotropy(); m.side = T.DoubleSide; return m; });
   const rig = new T.Group(); scene.add(rig);
   const clips = [], parts = {};
   const piece = (planes, mat, grow) => { // a clipped, slightly larger copy of the tooth
@@ -57,7 +57,7 @@ async function start() {
     const cv = new T.CatmullRomCurve3(pts); parts.beam = [[.007, 0xffffff, 1], [.024, 0xef4748, .42]].map(([r, col, o]) => { const m = new T.Mesh(new T.TubeGeometry(cv, 600, r, 8), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: o, toneMapped: false, depthWrite: o === 1 })); rig.add(m); return m; });
   }
   if (build === 'duo') { // the floss keeps the brush company
-    try { const f = await L.loadAsync(new URL('toothbrush.glb', base).href), b2 = new T.Box3().setFromObject(f.scene), s2 = b2.getSize(new T.Vector3()); f.scene.position.sub(b2.getCenter(new T.Vector3())); const u2 = new T.Group(); u2.add(f.scene); u2.scale.setScalar(1.18 / s2.y); u2.position.set(.5, .05, -.12); u2.rotation.z = -.16; unit.scale.multiplyScalar(.8); unit.position.x = -.16; rig.add(u2); } catch (e) {}
+    try { const f = await L.loadAsync(new URL('toothbrush.glb?v=2', base).href), b2 = new T.Box3().setFromObject(f.scene), s2 = b2.getSize(new T.Vector3()); f.scene.position.sub(b2.getCenter(new T.Vector3())); const u2 = new T.Group(); u2.add(f.scene); u2.scale.setScalar(1.18 / s2.y); u2.position.set(.5, .05, -.12); u2.rotation.z = -.16; unit.scale.multiplyScalar(.8); unit.position.x = -.16; rig.add(u2); } catch (e) {}
   }
   rig.add(unit);
   const A = document.querySelector('.sh__m') || document.querySelector('.sh__art'), B = document.querySelector('.say__a');
