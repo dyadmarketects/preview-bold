@@ -417,3 +417,13 @@
 @media (max-width:1100px){.more__g--7{grid-template-columns:repeat(2,1fr)}.more__g--7 .tc,.more__g--7 .tc:nth-child(n+5){grid-column:auto}.more__g--7 .tc:last-child{grid-column:1/-1}}
 @media (max-width:560px){.more__g--7{grid-template-columns:1fr}}
 @media (max-width:860px){.sh--flip .note{display:none}}
+.sub--gum .mshow,.sub--gum .more--land{--glow-c:#FAC217}
+.sub--gum .sh--photo .scrib{color:var(--red)}
+.sh--photo .sh__h--long .ln--thin{font-size:.65em}
+/* floss plus toothbrush is wider than one model: sit it left of centre so the brush stays on the page */
+.sub--gum .land .say__a{right:8%}.sub--gum .land__sun{right:calc(8% + clamp(33px,3.7vw,56px))}
+@media (max-width:860px){
+  .sub--gum .mshow .sh__m{width:86%;left:-5%;top:7%}
+  .sub--gum .land .say__a{right:50%;transform:translateX(40%);width:min(72vw,320px);height:min(72vw,320px)}
+  .sub--gum .land__sun{right:50%;transform:translateX(42%)}
+}
