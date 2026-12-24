@@ -91,6 +91,19 @@
     .from('.sh .cloudy', { opacity: 0, x: 90, duration: 1.4, ease: 'expo.out', stagger: .15 }, .6)
     .from('.sh .note', { opacity: 0, scale: .6, duration: .5, ease: 'back.out(2)' }, 1.6);
 
+  /* photo hero: comes into focus, then drifts slower than the page */
+  const ph = $('.sh__photo img');
+  if (ph) {
+    gsap.from(ph, { opacity: 0, scale: 1.1, filter: 'blur(14px)', duration: 1.9, ease: 'expo.out', clearProps: 'filter,opacity' });
+    gsap.from('.sh__sun', { scale: 0, duration: 1.2, delay: .5, ease: 'back.out(1.5)' });
+    gsap.from('.sh--photo .note path', { strokeDasharray: 120, strokeDashoffset: 120, duration: .7, delay: 1.9, stagger: .35, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' });
+    gsap.to('.sh__photo', { yPercent: 9, ease: 'none', scrollTrigger: { trigger: '.sh--photo', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.sh__sun', { yPercent: -45, ease: 'none', scrollTrigger: { trigger: '.sh--photo', start: 'top top', end: 'bottom top', scrub: true } });
+    const st = { trigger: '.mshow__art', start: 'top 72%', once: true };
+    gsap.from('.mshow__art .tearbox', { scale: .12, rotate: -22, opacity: 0, duration: 1.25, ease: 'back.out(1.35)', scrollTrigger: st });
+    gsap.from('.mshow__art .cut', { opacity: 0, scale: .2, rotate: i => (i % 2 ? 50 : -50), y: 60, duration: 1.05, delay: .5, ease: 'back.out(1.7)', stagger: .13, scrollTrigger: st });
+    gsap.from('.mshow__p > div', { opacity: 0, x: 50, duration: .9, ease: 'expo.out', stagger: .12, clearProps: clear, scrollTrigger: { trigger: '.mshow__p', start: 'top 86%', once: true } });
+  }
   /* gentle depth on the hero collage */
   if (hov()) {
     const cuts = $$('.sh .cut, .sh .cloudy').map((el, i) => ({ x: gsap.quickTo(el, 'xPercent', { duration: .9 }), y: gsap.quickTo(el, 'yPercent', { duration: .9 }), k: 4 + i * 2.5 }));

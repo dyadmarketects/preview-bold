@@ -333,3 +333,52 @@
 .m3still.bye{opacity:0}
 @keyframes stillin{from{opacity:0;transform:translateY(34%) scale(.4) rotate(14deg)}}
 .rm .m3still{animation:none}
+
+/* ---- photo hero: a real person first, colour wash behind the words ---- */
+.sh--photo{--wash:154,240,211;background:#fff;padding:var(--nav-h) 0 0;min-height:max(660px,100vh);min-height:max(660px,100svh);display:grid;isolation:isolate}
+.sub--restorative .sh--photo{--wash:250,194,23}.sub--gum .sh--photo{--wash:255,217,211}.sub--comfort .sh--photo{--wash:36,50,84}
+.sh--photo::before{content:none}
+.sh__scene{position:absolute;inset:calc(var(--nav-h) - 6px) 0 0;z-index:-1;overflow:hidden;background:rgb(var(--wash))}
+.sh__photo{position:absolute;left:0;top:0;bottom:0;width:82%}
+.sh__photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--px,75%) 40%;will-change:transform}
+.sh__wash{position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--wash),0) 34%,rgba(var(--wash),.2) 41%,rgba(var(--wash),.62) 48%,rgba(var(--wash),.88) 55%,rgba(var(--wash),.96) 66%,rgb(var(--wash)) 81%)}
+.sh__scene::after{content:"";position:absolute;inset:0;background:url(img/tex-paper.jpg) 0 0/512px;mix-blend-mode:multiply;opacity:.5;-webkit-mask:linear-gradient(90deg,transparent 42%,#000 66%);mask:linear-gradient(90deg,transparent 42%,#000 66%)}
+.sh__sun{position:absolute;right:-3.5vw;top:3%;width:clamp(120px,13.5vw,250px);aspect-ratio:1;border-radius:50%;background:var(--glow-c)}
+.sh__rip{position:absolute;left:0;right:0;top:calc(var(--nav-h) - 8px);height:32px;z-index:1;pointer-events:none;background:#fff;-webkit-mask:url(img/tear-a.svg) 0 0/100% 100%;mask:url(img/tear-a.svg) 0 0/100% 100%;transform:scaleY(-1)}
+.sh--photo .sh__grid{width:100%;grid-template-columns:minmax(0,1fr) minmax(0,.88fr);gap:0;min-height:0;padding-block:44px 84px}
+.sh--photo .sh__copy{grid-column:2}
+.sh--photo .sh__h em{color:var(--red-d);font-size:1.16em}
+.sh--photo .sh__h .ln--thin{font-size:.74em;line-height:1}
+.sh--photo .scrib{color:var(--glow-c);margin-bottom:22px}
+.sub--surgical .sh--photo .scrib{color:var(--red)}
+.sh--photo .sh__lede{color:var(--fam-ink);max-width:32em}
+.sh--photo .note{left:29%;top:calc(var(--nav-h) + 6.5vh);transform:rotate(-7deg);align-items:flex-end}
+.sh--photo .note svg{width:clamp(48px,4.6vw,78px);margin:0 0 -34px 2px}
+
+/* ---- the 3D model, one section down ---- */
+.mshow{background:#fff;padding:120px 0 110px}
+.mshow__g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,5vw,90px);align-items:center}
+.mshow__art{position:relative;aspect-ratio:1/1;width:100%;max-width:600px;margin-inline:auto}
+.mshow__art .tearbox__in{--tb:var(--fam);transform:scale(1.025)}
+.mshow__art .note{left:-2%;top:0;transform:rotate(-7deg);color:var(--red);z-index:5}
+.mshow__c{position:relative;z-index:4}
+.mshow .h2{font-size:clamp(2.1rem,4.2vw,4.3rem);line-height:.98}
+.mshow__p{display:grid;gap:18px;margin:34px 0 0}
+.mshow__p>div{position:relative;padding:4px 0 4px 26px;border-left:5px solid var(--red)}
+.mshow__p>div:last-child{border-color:var(--yellow)}
+.mshow__p h3{font:700 clamp(1.15rem,1.5vw,1.4rem)/1.15 var(--sans);letter-spacing:-.02em;margin:0 0 6px}
+.mshow__p p{margin:0;color:var(--ink-2)}
+@media (max-width:860px){
+  .sh--photo{min-height:0;display:block}
+  .sh__photo{width:100%;bottom:auto;height:min(54vh,104vw)}
+  .sh__photo img{object-position:var(--pxm,38%) 40%}
+  .sh__wash{bottom:auto;height:calc(min(54vh,104vw) + 1px);background:linear-gradient(180deg,rgba(var(--wash),0) 58%,rgba(var(--wash),.55) 80%,rgb(var(--wash)) 100%)}
+  .sh__scene::after{-webkit-mask:linear-gradient(180deg,transparent 40%,#000 62%);mask:linear-gradient(180deg,transparent 40%,#000 62%)}
+  .sh__sun{display:none}
+  .sh--photo .sh__grid{display:block;padding-block:calc(min(54vh,104vw) - 34px) 76px}
+  .sh--photo .note{left:auto;right:18px;top:calc(var(--nav-h) + 34px);font-size:25px}
+  .sh--photo .note svg{display:none}
+  .mshow{padding:80px 0 70px}
+  .mshow__g{grid-template-columns:1fr;gap:26px}
+  .mshow__art{max-width:min(80vw,400px)}
+}

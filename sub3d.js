@@ -13,7 +13,9 @@ const showStill = () => {
 };
 const plain = async () => (await import('./vendor/meshopt-plain.js')).MeshoptDecoder;
 const noWasm = !T.MeshoptDecoder.supported;
-if (layer) { setTimeout(showStill, 3500); start().catch(e => { note('stopped: ' + (e && e.message || e)); showStill(); }); }
+const wait = !!(fl && 'wait' in fl.dataset); // the model lives below a photo hero: fetch it when it is getting close, land it when it is in view
+const near = () => new Promise(r => { if (!wait) return r(); const o = new IntersectionObserver(e => { if (e[0].isIntersecting) { o.disconnect(); r(); } }, { rootMargin: '900px 0px' }); o.observe(fl); });
+if (layer) { near().then(() => { setTimeout(showStill, 3500); return start(); }).catch(e => { note('stopped: ' + (e && e.message || e)); showStill(); }); }
 
 async function start() {
   let R; try { R = new T.WebGLRenderer({ alpha: true, antialias: true }); } catch (e) { note('this browser has 3D graphics (WebGL) turned off, showing a picture'); showStill(); return; }
@@ -81,7 +83,7 @@ async function start() {
   let on = true; new IntersectionObserver(e => { on = e[0].isIntersecting; }).observe(fl);
   layer.classList.add('ready');
   /* the entrance starts when the model is really on screen, however long it took to download */
-  const arrive = () => { if (RM) return 1; const n = window.__now ? window.__now() : performance.now(); if (!born.t) born.t = n + 60; return cl((n - born.t) / 2300); };
+  const arrive = () => { if (RM) return 1; const n = window.__now ? window.__now() : performance.now(); if (!born.t) { if (wait && A.getBoundingClientRect().top > innerHeight * .62) return 0; born.t = n + 60; } return cl((n - born.t) / 2300); };
   const back = v => 1 + 2.2 * (v - 1) ** 3 + 1.2 * (v - 1) ** 2, out = v => 1 - (1 - v) ** 4;
   /* face front, turn to show the roll, pause, come back round */
   const turn = t => { const u = (t % 10) / 10, n = Math.floor(t / 10); return (n + (u < .34 ? 0 : u < .5 ? .5 * ez((u - .34) / .16) : u < .78 ? .5 : .5 + .5 * ez((u - .78) / .22))) * Math.PI * 2; };
@@ -98,7 +100,7 @@ async function start() {
     rig.position.x += Math.sin((1 - out(I)) * Math.PI) * size / H * vh * .34;
     rig.scale.setScalar(Math.max(.0001, size / H * vh * (.12 + .88 * back(I))));
     const sway = kind === 'sleep-mask' || kind === 'denture' || kind === 'floss' || kind === 'implant-cutaway' ? Math.sin(t * .55) * .55 : t * .32;
-    rig.rotation.set(tilt[0] + sy * .35, tilt[1] + sway + k * Math.PI * (kind === 'sleep-mask' ? 2 : 2) + sx * .6 - (1 - out(I)) * Math.PI * 3.5, tilt[2] + Math.sin(t * .7) * .05 + (1 - out(I)) * .7);
+    rig.rotation.set(tilt[0] + sy * .35, tilt[1] + sway + k * Math.PI * (kind === 'sleep-mask' ? 2 : 2) + sx * .6 + (wait && !RM ? (innerHeight * .5 - (a.top + a.height / 2)) / innerHeight * 1.5 : 0) - (1 - out(I)) * Math.PI * 3.5, tilt[2] + Math.sin(t * .7) * .05 + (1 - out(I)) * .7);
     if (spin) { rig.rotation.y = tilt[1] * .5 + Math.sin(t * .6) * .16 + sx * .6 - (1 - out(I)) * Math.PI * 2; unit.rotation.y = turn(Math.max(0, (now - born.t) / 1000 - 1.2)) + k * Math.PI * 2; spin.rotation.z = -t * .9; if (parts.brush) parts.brush.rotation.y = -.4 + Math.sin(t * .5) * .5; }
     const p = cl(.12 + I * .3 + k * 1.1);
     if (parts.lid) parts.lid.position.y = (build === 'cap' ? .43 : .2) * (1 - ez(cl(k * 1.7)));
@@ -116,7 +118,7 @@ async function start() {
   /* once it has landed, look at the actual pixels: if nothing is there, the picture takes over */
   let checked = false;
   const verify = () => {
-    if (checked || cl((performance.now() - born.t) / 2300) < 1 || scrollY > innerHeight * .25) return; checked = true;
+    if (checked || cl((performance.now() - born.t) / 2300) < 1 || !born.t && !RM || (wait ? A.getBoundingClientRect().top < 0 || A.getBoundingClientRect().bottom > innerHeight : scrollY > innerHeight * .25)) return; checked = true;
     const c = document.createElement('canvas'); c.width = 64; c.height = 40; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, 64, 40);
     const d = x.getImageData(0, 0, 64, 40).data; let n = 0; for (let q = 3; q < d.length; q += 4) if (d[q] > 40) n++;
     if (n < 4) { live = false; note('3D ran but drew nothing, showing a picture'); showStill(); } else note('3D running and visible' + (noWasm ? ' (security mode)' : ''));
