@@ -100,7 +100,7 @@ async function start() {
     rig.position.x += Math.sin((1 - out(I)) * Math.PI) * size / H * vh * .34;
     rig.scale.setScalar(Math.max(.0001, size / H * vh * (.12 + .88 * back(I))));
     const sway = kind === 'sleep-mask' || kind === 'denture' || kind === 'floss' || kind === 'implant-cutaway' ? Math.sin(t * .55) * .55 : t * .32;
-    rig.rotation.set(tilt[0] + sy * .35, tilt[1] + sway + k * Math.PI * (kind === 'sleep-mask' ? 2 : 2) + sx * .6 + (wait && !RM ? (innerHeight * .5 - (a.top + a.height / 2)) / innerHeight * 1.5 : 0) - (1 - out(I)) * Math.PI * 3.5, tilt[2] + Math.sin(t * .7) * .05 + (1 - out(I)) * .7);
+    rig.rotation.set(tilt[0] + sy * .35, tilt[1] + sway + k * Math.PI * (kind === 'sleep-mask' ? 2 : 2) + sx * .6 + (wait && !RM ? Math.min(0, innerHeight * .5 - (a.top + a.height / 2)) / innerHeight * 1.5 : 0) - (1 - out(I)) * Math.PI * 3.5, tilt[2] + Math.sin(t * .7) * .05 + (1 - out(I)) * .7);
     if (spin) { rig.rotation.y = tilt[1] * .5 + Math.sin(t * .6) * .16 + sx * .6 - (1 - out(I)) * Math.PI * 2; unit.rotation.y = turn(Math.max(0, (now - born.t) / 1000 - 1.2)) + k * Math.PI * 2; spin.rotation.z = -t * .9; if (parts.brush) parts.brush.rotation.y = -.4 + Math.sin(t * .5) * .5; }
     const p = cl(.12 + I * .3 + k * 1.1);
     if (parts.lid) parts.lid.position.y = (build === 'cap' ? .43 : .2) * (1 - ez(cl(k * 1.7)));
@@ -110,8 +110,8 @@ async function start() {
     if (parts.beam) parts.beam.forEach(m => { m.geometry.setDrawRange(0, Math.floor(600 * p) * 48); m.rotation.y = -t * .5; });
     rig.updateMatrixWorld(true);
     clips.forEach(q => q.l.forEach((pl, i) => q.w[i].copy(pl).applyMatrix4(q.h.matrixWorld)));
-    const gone = !B ? 0 : cl((innerHeight * .42 - (b.top + b.height / 2)) / (innerHeight * .3));
-    R.domElement.style.opacity = (cl(I * 5) * mix(1, .62, k) * (1 - gone) * (mob() ? 1 - .72 * Math.sin(k * Math.PI) ** .7 : 1)).toFixed(3);
+    const gone = !B || wait ? 0 : cl((innerHeight * .42 - (b.top + b.height / 2)) / (innerHeight * .3));
+    R.domElement.style.opacity = (cl(I * 5) * mix(1, wait ? 1 : .62, k) * (1 - gone) * (mob() ? 1 - .72 * Math.sin(k * Math.PI) ** .7 : 1)).toFixed(3);
     R.render(scene, cam);
   };
   window.__draw = draw;

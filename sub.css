@@ -382,3 +382,18 @@
   .mshow__g{grid-template-columns:1fr;gap:26px}
   .mshow__art{max-width:min(80vw,400px)}
 }
+/* the model leaves the torn hole, spins down the page and lands standing behind the cards */
+.more--land{padding-top:30px}
+.fl .more--land>.wrap{z-index:auto}
+.land{position:relative;height:clamp(360px,36vw,540px);display:flex;align-items:flex-end}
+.land .h2{position:relative;z-index:4;font-size:clamp(2.6rem,6vw,6.2rem);line-height:.94;max-width:6.4em;margin:0 0 clamp(20px,3.4vw,54px)}
+.land .say__a{left:auto;right:3%;top:auto;bottom:-13%;transform:none;width:clamp(330px,37vw,560px);height:clamp(330px,37vw,560px)}
+.land__sun{position:absolute;z-index:1;right:calc(3% + clamp(33px,3.7vw,56px));bottom:-9%;width:clamp(264px,29.6vw,448px);aspect-ratio:1;border-radius:50%;background:var(--glow-c)}
+.more--land .more__g{position:relative;z-index:4;margin-top:0}
+@media (max-width:860px){
+  .more--land{padding-top:10px}
+  .land{height:auto;display:block;padding-bottom:min(78vw,350px)}
+  .land .h2{margin:0;font-size:clamp(2.4rem,11vw,3.6rem)}
+  .land .say__a{right:50%;transform:translateX(50%);bottom:-24px;width:min(82vw,360px);height:min(82vw,360px)}
+  .land__sun{right:50%;transform:translateX(50%);bottom:-20px;width:min(64vw,280px)}
+}

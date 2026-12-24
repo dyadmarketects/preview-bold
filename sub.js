@@ -102,6 +102,7 @@
     const st = { trigger: '.mshow__art', start: 'top 72%', once: true };
     gsap.from('.mshow__art .tearbox', { scale: .12, rotate: -22, opacity: 0, duration: 1.25, ease: 'back.out(1.35)', scrollTrigger: st });
     gsap.from('.mshow__art .cut', { opacity: 0, scale: .2, rotate: i => (i % 2 ? 50 : -50), y: 60, duration: 1.05, delay: .5, ease: 'back.out(1.7)', stagger: .13, scrollTrigger: st });
+    gsap.from('.land__sun', { scale: 0, ease: 'back.out(1.4)', duration: 1.2, scrollTrigger: { trigger: '.land', start: 'top 45%', once: true } });
     gsap.from('.mshow__p > div', { opacity: 0, x: 50, duration: .9, ease: 'expo.out', stagger: .12, clearProps: clear, scrollTrigger: { trigger: '.mshow__p', start: 'top 86%', once: true } });
   }
   /* gentle depth on the hero collage */
