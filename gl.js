@@ -1,6 +1,8 @@
 /* KHDW · Bold Motion · one small WebGL renderer that hops between two hosts:
    the Wellness Blueprint tooth and the surgical-room implant. Canvas is sized to its host only. */
 import * as THREE from './vendor/three-bundle.js';
+// browsers in a locked-down security mode (Edge) have no WebAssembly: use the plain JavaScript decoder there
+const MD = THREE.MeshoptDecoder.supported ? THREE.MeshoptDecoder : (await import('./vendor/meshopt-plain.js')).MeshoptDecoder;
 
 const KH = window.__KH || (window.__KH = { bp: { p: 0, step: 0 }, pano: { p: 0 } });
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,7 +46,7 @@ function init() {
   const groups = { tooth: new THREE.Group(), implant: new THREE.Group() };
   scene.add(groups.tooth, groups.implant);
   const loader = new THREE.GLTFLoader();
-  loader.setMeshoptDecoder(THREE.MeshoptDecoder);
+  loader.setMeshoptDecoder(MD);
   const prep = (gltf, isTooth) => {
     const obj = gltf.scene;
     const box = new THREE.Box3().setFromObject(obj);

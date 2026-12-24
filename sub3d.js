@@ -4,10 +4,21 @@ const fl = document.querySelector('[data-model]'), layer = fl && fl.querySelecto
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, S = window.__SUB || { intro: 1 };
 const mob = () => innerWidth < 861, base = new URL('./assets/', import.meta.url);
 const cl = v => Math.max(0, Math.min(1, v)), ez = v => v * v * (3 - 2 * v), mix = (a, b, k) => a + (b - a) * k;
-if (layer) start();
+/* never leave the hero empty: a picture of the model stands in when 3D is blocked, fails or is slow (Edge security mode, graphics acceleration off, old PCs) */
+let still = null, live = false, why = 'loading';
+const note = m => { why = m; document.documentElement.dataset.model3d = m; if (/[?&]check3d/.test(location.search)) { let b = document.getElementById('c3d'); if (!b) { b = document.createElement('div'); b.id = 'c3d'; b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:999;max-width:90vw;padding:12px 16px;border-radius:12px;background:#243254;color:#fff;font:500 15px/1.4 sans-serif'; document.body.append(b); } b.textContent = '3D check: ' + m; } };
+const showStill = () => {
+  if (still || live) return; const host = document.querySelector('.sh__m'), slug = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).pop(); if (!host || !slug) return;
+  still = new Image(); still.className = 'm3still'; still.alt = ''; still.src = new URL('./img/still/' + slug + '.webp', import.meta.url).href; host.append(still);
+};
+const plain = async () => (await import('./vendor/meshopt-plain.js')).MeshoptDecoder;
+const noWasm = !T.MeshoptDecoder.supported;
+if (layer) { setTimeout(showStill, 3500); start().catch(e => { note('stopped: ' + (e && e.message || e)); showStill(); }); }
 
 async function start() {
-  let R; try { R = new T.WebGLRenderer({ alpha: true, antialias: true }); } catch (e) { return; }
+  let R; try { R = new T.WebGLRenderer({ alpha: true, antialias: true }); } catch (e) { note('this browser has 3D graphics (WebGL) turned off, showing a picture'); showStill(); return; }
+  R.domElement.addEventListener('webglcontextlost', () => { live = false; note('the graphics card dropped the page, showing a picture'); showStill(); });
+  R.domElement.addEventListener('webglcontextrestored', () => { live = true; note('3D running'); if (still) { still.remove(); still = null; } });
   const kind = fl.dataset.model, build = fl.dataset.build || 'plain', tilt = (fl.dataset.tilt || '.16,-.45,.08').split(',').map(Number), big = +(fl.dataset.size || 1);
   R.setPixelRatio(Math.min(devicePixelRatio || 1, mob() ? 1.5 : 1.6));
   R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.06; R.localClippingEnabled = true;
@@ -17,8 +28,9 @@ async function start() {
   const key = new T.DirectionalLight(0xfff3e2, 2.1); key.position.set(3, 5, 6); scene.add(key);
   const rim = new T.PointLight(0xffc94a, 30, 22); rim.position.set(-3, 1.5, 3); scene.add(rim);
   if (kind === 'floss') { R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = .82; rim.color.set(0xffffff); rim.intensity = 10; key.intensity = 1.5; }
-  const L = new T.GLTFLoader(); L.setMeshoptDecoder(T.MeshoptDecoder);
-  let g; try { g = await L.loadAsync(new URL(kind + '.glb?v=3', base).href); } catch (e) { return; }
+  const L = new T.GLTFLoader(); L.setMeshoptDecoder(noWasm ? await plain() : T.MeshoptDecoder);
+  const file = new URL(kind + '.glb?v=3', base).href;
+  let g; try { g = await L.loadAsync(file); } catch (e) { L.setMeshoptDecoder(await plain()); g = await L.loadAsync(file); }
   const box = new T.Box3().setFromObject(g.scene), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
   g.scene.position.sub(c);
   if (kind === 'floss') g.scene.position.x -= .0606 * Math.max(sz.x, sz.y, sz.z); // centre on the canister, not canister plus dangling string
@@ -101,7 +113,15 @@ async function start() {
     R.render(scene, cam);
   };
   window.__draw = draw;
-  const loop = () => { if (!window.__hold) requestAnimationFrame(loop); if (on && !document.hidden) draw(); }; loop();
+  /* once it has landed, look at the actual pixels: if nothing is there, the picture takes over */
+  let checked = false;
+  const verify = () => {
+    if (checked || cl((performance.now() - born.t) / 2300) < 1 || scrollY > innerHeight * .25) return; checked = true;
+    const c = document.createElement('canvas'); c.width = 64; c.height = 40; const x = c.getContext('2d'); x.drawImage(R.domElement, 0, 0, 64, 40);
+    const d = x.getImageData(0, 0, 64, 40).data; let n = 0; for (let q = 3; q < d.length; q += 4) if (d[q] > 40) n++;
+    if (n < 4) { live = false; note('3D ran but drew nothing, showing a picture'); showStill(); } else note('3D running and visible' + (noWasm ? ' (security mode)' : ''));
+  };
+  const loop = () => { if (!window.__hold) requestAnimationFrame(loop); if (on && !document.hidden) { draw(); if (!live && !checked) { live = true; if (still) { const o = still; still = null; o.classList.add('bye'); setTimeout(() => o.remove(), 500); } } if (!RM || !checked) verify(); } }; loop();
 }
 
 /* see-through mint plastic with a real spool of floss turning inside it */
