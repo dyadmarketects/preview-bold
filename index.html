@@ -20,7 +20,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
 <link rel="preload" href="fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/mouth.webp" as="image">
-<link rel="stylesheet" href="style.css?v=20261221n">
+<link rel="stylesheet" href="style.css?v=20261224b">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Kyle Henry Dental & Wellness","alternateName":["Kyle Henry Dental","kylehenrydental.com"],"url":"https://kylehenrydental.com/"}</script>
 </head>
 <body>
@@ -50,34 +50,23 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
         <button class="nav__link dd__btn" aria-expanded="false" aria-controls="dd-care">What we do <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
         <div class="dd__panel" id="dd-care">
           <div class="dd__grid">
-            <div class="dd__col">
-              <p class="dd__h">Surgical</p>
-              <a href="surgical-dentistry/">Overview</a>
-              <a href="tooth-extractions/">Tooth extractions</a>
-              <a href="dental-implants/">Dental implants</a>
-              <a href="bone-grafting/">Bone grafting</a>
-              <a href="periodontal-surgery/">Periodontal surgery</a>
-            </div>
-            <div class="dd__col">
-              <p class="dd__h">Restorative</p>
-              <a href="restorative-dentistry/">Overview</a>
-              <a href="full-mouth-reconstruction/">Full-mouth reconstruction</a>
-              <a href="dental-crowns/">Crowns</a>
-              <a href="dental-bridges/">Bridges</a>
-              <a href="inlays-and-onlays/">Inlays &amp; onlays</a>
-              <a href="dental-fillings/">Fillings</a>
-              <a href="partial-dentures/">Partial dentures</a>
-              <a href="restorative-dentistry/#root-canal-therapy">Root canal therapy</a>
-            </div>
-            <div class="dd__col">
-              <p class="dd__h">Gum therapy</p>
-              <a href="gum-therapy/">Overview</a>
-              <a href="scaling-and-root-planing/">Scaling &amp; root planing</a>
-              <a href="antibiotic-therapy/">Antibiotic therapy</a>
-              <a href="laser-gum-therapy/">Laser gum therapy</a>
-              <p class="dd__h dd__h--gap">Comfort</p>
-              <a href="oral-conscious-sedation/">Oral conscious sedation</a>
-            </div>
+            <ul class="smenu">
+              <li class="smenu__i" data-svc="surgical-dentistry">
+                <div class="smenu__r"><a class="smenu__a" href="surgical-dentistry/">Surgical dentistry</a><button class="smenu__t" type="button" aria-expanded="false" aria-controls="dn-surgical-dentistry" aria-label="Show surgical dentistry treatments"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+                <div class="smenu__k" id="dn-surgical-dentistry"><ul><li><a href="tooth-extractions/">Tooth extractions</a></li><li><a href="dental-implants/">Dental implants</a></li><li><a href="bone-grafting/">Bone grafting</a></li><li><a href="periodontal-surgery/">Periodontal surgery</a></li></ul></div>
+              </li>
+              <li class="smenu__i" data-svc="restorative-dentistry">
+                <div class="smenu__r"><a class="smenu__a" href="restorative-dentistry/">Restorative dentistry</a><button class="smenu__t" type="button" aria-expanded="false" aria-controls="dn-restorative-dentistry" aria-label="Show restorative dentistry treatments"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+                <div class="smenu__k" id="dn-restorative-dentistry"><ul><li><a href="full-mouth-reconstruction/">Full-mouth reconstruction</a></li><li><a href="dental-crowns/">Crowns</a></li><li><a href="dental-bridges/">Bridges</a></li><li><a href="inlays-and-onlays/">Inlays &amp; onlays</a></li><li><a href="dental-fillings/">Fillings</a></li><li><a href="partial-dentures/">Partial dentures</a></li><li><a href="restorative-dentistry/#root-canal-therapy">Root canal therapy</a></li></ul></div>
+              </li>
+              <li class="smenu__i" data-svc="gum-therapy">
+                <div class="smenu__r"><a class="smenu__a" href="gum-therapy/">Gum disease treatment</a><button class="smenu__t" type="button" aria-expanded="false" aria-controls="dn-gum-therapy" aria-label="Show gum disease treatment treatments"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+                <div class="smenu__k" id="dn-gum-therapy"><ul><li><a href="scaling-and-root-planing/">Scaling &amp; root planing</a></li><li><a href="antibiotic-therapy/">Antibiotic therapy</a></li><li><a href="laser-gum-therapy/">Laser gum therapy</a></li></ul></div>
+              </li>
+              <li class="smenu__i" data-svc="oral-conscious-sedation">
+                <div class="smenu__r"><a class="smenu__a" href="oral-conscious-sedation/">Oral conscious sedation</a></div>
+              </li>
+            </ul>
             <a class="dd__feature" href="wellness-blueprint/">
               <img src="img/bp-1.webp" alt="" loading="lazy" width="800" height="640">
               <span class="dd__feature-k">The Wellness Blueprint</span>
@@ -92,41 +81,36 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
       <a class="nav__link" href="#fees">Fees</a>
     </nav>
 
-    <a class="btn btn--accent btn--sm nav__cta" href="#contact">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    <a class="btn btn--accent btn--sm nav__cta" href="contact-us/">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
     <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
   </div>
 </header>
 
 <div class="mnav" id="mnav" aria-hidden="true">
   <div class="mnav__inner">
-    <details class="mnav__group">
-      <summary>What we do</summary>
-      <div class="mnav__links">
-        <a href="surgical-dentistry/">Surgical dentistry</a>
-        <a href="tooth-extractions/">Tooth extractions</a>
-        <a href="dental-implants/">Dental implants</a>
-        <a href="bone-grafting/">Bone grafting</a>
-        <a href="periodontal-surgery/">Periodontal surgery</a>
-        <a href="restorative-dentistry/">Restorative dentistry</a>
-        <a href="full-mouth-reconstruction/">Full-mouth reconstruction</a>
-        <a href="dental-crowns/">Crowns</a>
-        <a href="dental-bridges/">Bridges</a>
-        <a href="inlays-and-onlays/">Inlays &amp; onlays</a>
-        <a href="dental-fillings/">Fillings</a>
-        <a href="partial-dentures/">Partial dentures</a>
-        <a href="restorative-dentistry/#root-canal-therapy">Root canal therapy</a>
-        <a href="gum-therapy/">Gum therapy</a>
-        <a href="scaling-and-root-planing/">Scaling &amp; root planing</a>
-        <a href="antibiotic-therapy/">Antibiotic therapy</a>
-        <a href="laser-gum-therapy/">Laser gum therapy</a>
-        <a href="oral-conscious-sedation/">Oral conscious sedation</a>
-      </div>
-    </details>
+    <p class="mnav__k">What we do</p>
+    <ul class="smenu">
+      <li class="smenu__i" data-svc="surgical-dentistry">
+        <div class="smenu__r"><a class="smenu__a" href="surgical-dentistry/">Surgical dentistry</a><button class="smenu__t" type="button" aria-expanded="false" aria-controls="mn-surgical-dentistry" aria-label="Show surgical dentistry treatments"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="smenu__k" id="mn-surgical-dentistry"><ul><li><a href="tooth-extractions/">Tooth extractions</a></li><li><a href="dental-implants/">Dental implants</a></li><li><a href="bone-grafting/">Bone grafting</a></li><li><a href="periodontal-surgery/">Periodontal surgery</a></li></ul></div>
+      </li>
+      <li class="smenu__i" data-svc="restorative-dentistry">
+        <div class="smenu__r"><a class="smenu__a" href="restorative-dentistry/">Restorative dentistry</a><button class="smenu__t" type="button" aria-expanded="false" aria-controls="mn-restorative-dentistry" aria-label="Show restorative dentistry treatments"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="smenu__k" id="mn-restorative-dentistry"><ul><li><a href="full-mouth-reconstruction/">Full-mouth reconstruction</a></li><li><a href="dental-crowns/">Crowns</a></li><li><a href="dental-bridges/">Bridges</a></li><li><a href="inlays-and-onlays/">Inlays &amp; onlays</a></li><li><a href="dental-fillings/">Fillings</a></li><li><a href="partial-dentures/">Partial dentures</a></li><li><a href="restorative-dentistry/#root-canal-therapy">Root canal therapy</a></li></ul></div>
+      </li>
+      <li class="smenu__i" data-svc="gum-therapy">
+        <div class="smenu__r"><a class="smenu__a" href="gum-therapy/">Gum disease treatment</a><button class="smenu__t" type="button" aria-expanded="false" aria-controls="mn-gum-therapy" aria-label="Show gum disease treatment treatments"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="smenu__k" id="mn-gum-therapy"><ul><li><a href="scaling-and-root-planing/">Scaling &amp; root planing</a></li><li><a href="antibiotic-therapy/">Antibiotic therapy</a></li><li><a href="laser-gum-therapy/">Laser gum therapy</a></li></ul></div>
+      </li>
+      <li class="smenu__i" data-svc="oral-conscious-sedation">
+        <div class="smenu__r"><a class="smenu__a" href="oral-conscious-sedation/">Oral conscious sedation</a></div>
+      </li>
+    </ul>
     <a class="mnav__big" href="#dr">Who we are</a>
     <a class="mnav__big" href="#blueprint">Wellness Blueprint</a>
     <a class="mnav__big" href="#first-visit">New patients</a>
     <a class="mnav__big" href="#fees">Fees</a>
-    <a class="btn btn--accent" href="#contact">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    <a class="btn btn--accent" href="contact-us/">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
   </div>
 </div>
 
@@ -141,7 +125,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
     <a href="#first-visit"><img src="img/dock-visit.webp" alt="" width="56" height="56" loading="lazy">Your first visit</a>
     <a href="#perspectives"><img src="img/dock-persp.webp" alt="" width="56" height="56" loading="lazy">Videos &amp; articles</a>
   </div>
-  <a class="dock-cta" href="#contact">Request a visit</a>
+  <a class="dock-cta" href="contact-us/">Request a visit</a>
 </div>
 
 <main id="main">
@@ -176,7 +160,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
           <p class="welc__lead">At Kyle Henry Dental &amp; Wellness, we take a more complete view of your oral health and its connection to your overall wellbeing.</p>
           <p>Through a thoughtful understanding of your needs, advanced clinical knowledge, and a commitment to exceptional care, we help you find meaningful solutions and lasting results.</p>
           <p>Our approach is personal, progressive, and built around you. We take the time to understand what matters most, identify what needs attention, and help you move toward the results you want.</p>
-          <div class="welc__ctas"><a class="btn btn--navy" href="#belief">Our philosophy <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.5v9M4.5 9L8 12.5 11.5 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a> <a class="btn btn--sun" href="#contact">Schedule your visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
+          <div class="welc__ctas"><a class="btn btn--navy" href="#belief">Our philosophy <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.5v9M4.5 9L8 12.5 11.5 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a> <a class="btn btn--sun" href="contact-us/">Schedule your visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
         </div>
       </div>
     </div>
@@ -202,7 +186,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
         <svg class="scrib scrib--hero" viewBox="0 0 440 34" aria-hidden="true"><path class="scrib__a" pathLength="1" d="M4 18 C90 8 200 6 300 12 S410 22 436 20"/><path class="scrib__b" pathLength="1" d="M28 30 C120 22 250 20 360 26"/></svg>
         <p class="hero__lede" data-hero-in>Albuquerque dentist Dr. Kyle Henry takes a more complete view of your oral health. Personal, progressive, and built around how you want to live.</p>
         <div class="hero__ctas" data-hero-in>
-          <a class="btn btn--accent hero__btn" href="#contact">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          <a class="btn btn--accent hero__btn" href="contact-us/">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
           <a class="btn btn--line hero__btn" href="#care">Find your care <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 4v8M4.5 8.5L8 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         </div>
 
@@ -235,7 +219,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
       <p class="welc__lead">At Kyle Henry Dental &amp; Wellness, we take a more complete view of your oral health and its connection to your overall wellbeing.</p>
           <p>Through a thoughtful understanding of your needs, advanced clinical knowledge, and a commitment to exceptional care, we help you find meaningful solutions and lasting results.</p>
           <p>Our approach is personal, progressive, and built around you. We take the time to understand what matters most, identify what needs attention, and help you move toward the results you want.</p>
-      <div class="welc__ctas"><a class="btn btn--navy" href="#belief">Our philosophy <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.5v9M4.5 9L8 12.5 11.5 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a> <a class="btn btn--sun" href="#contact">Schedule your visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
+      <div class="welc__ctas"><a class="btn btn--navy" href="#belief">Our philosophy <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.5v9M4.5 9L8 12.5 11.5 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a> <a class="btn btn--sun" href="contact-us/">Schedule your visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
     </div>
   </div>
   <div class="welc__collage welx__collage">
@@ -263,7 +247,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
         <h2 class="belief" id="belief-h">We believe dentistry should do more than care for your teeth. It should help you feel better, function better, look your best, and enjoy life with greater confidence.</h2>
         <div class="scene__ctas">
           <a class="btn btn--svc" href="#care">Our services <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.5v9M4.5 9L8 12.5 11.5 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-          <a class="btn btn--accent" href="#contact">Start with a conversation <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          <a class="btn btn--accent" href="contact-us/">Start with a conversation <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         </div>
       </div>
 
@@ -291,7 +275,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
       </div>
       <div>
         <p class="lede">Four areas of care, one personal plan. Turn the wheel, then open <b>Questions, answered</b> on any card for the details. No jargon, no pressure.</p>
-        <div class="row-ctas"><a class="btn btn--accent" href="#contact">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
+        <div class="row-ctas"><a class="btn btn--accent" href="contact-us/">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
       </div>
     </header>
   </div>
@@ -346,7 +330,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
   </div>
   <div class="wrap svc-end">
     <p><b>Not sure where you fit?</b> That&rsquo;s what the first conversation is for.</p>
-    <a class="link" href="#contact">Start with a conversation <i aria-hidden="true">&rarr;</i></a>
+    <a class="link" href="contact-us/">Start with a conversation <i aria-hidden="true">&rarr;</i></a>
   </div>
 <template id="qa-0">
   <div class="qa__head wcard--1"><div class="wcard__art qa__art" aria-hidden="true"><span class="svc__arch" data-depth=".25"></span><img class="svc__main" data-depth=".55" src="img/c-surgical.webp" alt="" width="640" height="652" loading="lazy"><img class="svc__front svc__front--1" data-depth="1.2" src="img/k-tiny_builders_teeth.webp" alt="" width="391" height="254" loading="lazy"><img class="svc__pop svc__pop--1" data-depth="1.5" src="img/k-astronaut_tooth.webp" alt="" width="488" height="474" loading="lazy"></div></div>
@@ -480,7 +464,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
       <aside class="bp__side">
         <p>Your oral health impacts more than your smile. It influences how you eat, sleep, speak, feel, and live. The Wellness Blueprint is our personalized approach to creating lasting dental health and wellbeing.</p>
         <p class="bp__motto">Your health. Your goals. <em>Your blueprint.</em></p>
-        <a class="btn btn--accent" href="#contact">Start your blueprint <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="btn btn--accent" href="contact-us/">Start your blueprint <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         <a class="link" href="wellness-blueprint/">Discover more about the Wellness Blueprint <i aria-hidden="true">&rarr;</i></a>
       </aside>
 
@@ -499,7 +483,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
       <p class="talk__p">Ask a question, talk through a concern, or just see if we're the right fit. No pressure, no sales pitch.</p>
       <div class="talk__btns">
         <a class="btn btn--accent" href="tel:+15052682741">Start a conversation <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-        <a class="btn btn--navy" href="#contact">Send us a message <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="btn btn--navy" href="contact-us/">Send us a message <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         <a class="btn btn--line talk__dr" href="#dr">Meet Dr. Kyle <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       </div>
     </div>
@@ -539,7 +523,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
         <div class="acc__item"><button class="acc__btn" aria-expanded="false">Advanced education &amp; continuing development<i></i></button><div class="acc__panel"><div><p>Selected continuing education includes Resnik Implant Institute, American Academy of Implant Dentistry (AAID), and Spear Education. Member of DOCS (Dental Organization for Conscious Sedation).</p></div></div></div>
       </div>
       <div class="row-ctas">
-        <a class="btn btn--accent" href="#contact">Meet Dr. Henry in person <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="btn btn--accent" href="contact-us/">Meet Dr. Henry in person <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         <a class="link" href="dr-kyle-henry/">Learn more about Dr. Henry's approach <i aria-hidden="true">&rarr;</i></a>
       </div>
     </div>
@@ -572,7 +556,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
       </div></div></div>
     </div>
     <div class="row-ctas">
-      <a class="btn btn--accent" href="#contact">Schedule your visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <a class="btn btn--accent" href="contact-us/">Schedule your visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       <a class="link" href="your-first-visit/">Everything about your first visit <i aria-hidden="true">&rarr;</i></a>
     </div>
   </div>
@@ -614,7 +598,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
       <img class="fees__note" src="img/heart_note.webp" alt="" width="644" height="843" loading="lazy">
     </div>
     <div class="row-ctas row-ctas--center">
-      <a class="btn btn--accent" href="#contact">Talk with our front office <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <a class="btn btn--accent" href="contact-us/">Talk with our front office <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       <a class="link" href="fee-for-service/">Learn more about our fee-for-service approach <i aria-hidden="true">&rarr;</i></a>
     </div>
   </div>
@@ -646,7 +630,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
     <button class="arrow car__btn car__btn--next" data-dir="1" aria-label="Next"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <div class="wrap persp__foot">
-    <a class="btn btn--accent" href="#contact">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    <a class="btn btn--accent" href="contact-us/">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
     <a class="link" href="perspectives/">See all perspectives <i aria-hidden="true">&rarr;</i></a>
   </div>
 </section>
@@ -806,7 +790,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
       <h2 id="team-h" class="h2">The people behind <em>your care.</em></h2>
       <p class="lede">Every plan is shaped by a team that takes the time to know you. A few of the smiles you'll meet when you visit.</p>
       <div class="row-ctas row-ctas--center">
-        <a class="btn btn--ink" href="#contact">Come say hello <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="btn btn--ink" href="contact-us/">Come say hello <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         <a class="link" href="our-team/">Meet the team <i aria-hidden="true">&rarr;</i></a>
       </div>
     </div>
@@ -834,7 +818,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
     <div class="light__wash" aria-hidden="true"></div>
     <div class="light__end">
       <h2 class="light__line" id="wash-line">A brighter smile for <em>a brighter lifestyle.</em></h2>
-      <a class="btn btn--accent light__cta" href="#contact">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <a class="btn btn--accent light__cta" href="contact-us/">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
     </div>
     <div class="flock flock--light" aria-hidden="true">
       <svg class="dove" viewBox="0 0 200 120"><g class="dw dw--far"><use href="#dvWingF"/></g><use class="db" href="#dvBody"/><circle class="de" cx="153" cy="57" r="2"/><g class="dw dw--near"><use href="#dvWingN"/></g></svg>
@@ -866,7 +850,8 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
         </div>
       </div>
     </div>
-    <form class="form" id="form" novalidate>
+    <form class="form" id="form" data-form novalidate>
+      <input type="hidden" name="page" value="Homepage">
       <div class="form__row">
         <label>Full name<input name="name" autocomplete="name" required></label>
         <label>Phone<input name="phone" type="tel" autocomplete="tel"></label>
@@ -876,7 +861,7 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
         <select name="interest">
           <option>A new patient consultation</option>
           <option>Surgical dentistry</option>
-          <option>Restorative &amp; reconstructive dentistry</option>
+          <option>Restorative dentistry</option>
           <option>Gum therapy</option>
           <option>Oral conscious sedation</option>
           <option>Fees, payment or insurance questions</option>
@@ -884,7 +869,8 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
       </label>
       <label>Message<textarea name="message" rows="4" placeholder="Tell us a little about what you're hoping for."></textarea></label>
       <button class="btn btn--accent" type="submit">Send request <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
-      <p class="form__msg" role="status" hidden>Thank you. This is a design preview, so the form isn't connected yet. It will be wired to the practice inbox at launch.</p>
+      <p class="form__note">Please don’t include private medical details here. We’ll talk those through with you directly.</p>
+      <p class="form__msg" role="status" tabindex="-1" hidden></p>
     </form>
   </div>
 </section>
@@ -900,14 +886,14 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
     <div class="foot__top">
       <a class="foot__brand" href="./"><img src="img/logo-mark.svg" alt="" width="52" height="42"><img src="img/logo-word.svg" alt="Kyle Henry Dental &amp; Wellness" width="220" height="41"></a>
       <p class="foot__tag">Where dentistry <em>meets wellbeing.</em></p>
-      <a class="btn btn--accent" href="#contact">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <a class="btn btn--accent" href="contact-us/">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
     </div>
     <div class="foot__cols">
       <div><h4>Who we are</h4><a href="dr-kyle-henry/">Meet Dr. Kyle Henry</a><a href="our-team/">Our team</a><a href="wellness-blueprint/">The Wellness Blueprint</a><a href="perspectives/">Perspectives</a></div>
       <div><h4>Surgical</h4><a href="surgical-dentistry/">Surgical dentistry</a><a href="tooth-extractions/">Tooth extractions</a><a href="dental-implants/">Dental implants</a><a href="bone-grafting/">Bone grafting</a><a href="periodontal-surgery/">Periodontal surgery</a></div>
       <div><h4>Restorative</h4><a href="restorative-dentistry/">Restorative dentistry</a><a href="full-mouth-reconstruction/">Full-mouth reconstruction</a><a href="dental-crowns/">Crowns</a><a href="dental-bridges/">Bridges</a><a href="inlays-and-onlays/">Inlays &amp; onlays</a><a href="dental-fillings/">Fillings</a><a href="partial-dentures/">Partial dentures</a><a href="restorative-dentistry/#root-canal-therapy">Root canal therapy</a></div>
       <div><h4>Gum health &amp; comfort</h4><a href="gum-therapy/">Gum therapy</a><a href="scaling-and-root-planing/">Scaling &amp; root planing</a><a href="antibiotic-therapy/">Antibiotic therapy</a><a href="laser-gum-therapy/">Laser gum therapy</a><a href="oral-conscious-sedation/">Oral conscious sedation</a></div>
-      <div><h4>New patients</h4><a href="your-first-visit/">Your first visit</a><a href="fee-for-service/">Fee-for-service dentistry</a><a href="fee-for-service/">Payment options</a><a href="#contact">Contact us</a></div>
+      <div><h4>New patients</h4><a href="your-first-visit/">Your first visit</a><a href="fee-for-service/">Fee-for-service dentistry</a><a href="fee-for-service/">Payment options</a><a href="contact-us/">Contact us</a></div>
     </div>
     <span class="foot__line" aria-hidden="true"></span>
     <div class="foot__base"><span>&copy; 2026 Kyle Henry Dental &amp; Wellness &middot; Albuquerque, New Mexico</span><a class="foot__dyad" href="https://dyadgrow.com" target="_blank" rel="noopener">Website by <img src="img/dyad-logo.png" alt="" width="60" height="20"> <b>DYAD Marketects</b></a></div>
@@ -917,7 +903,8 @@ window.scrollTo(0,0);document.documentElement.classList.add('js-pre');</script>
 <script src="vendor/gsap.min.js" defer></script>
 <script src="vendor/ScrollTrigger.min.js" defer></script>
 <script src="vendor/lenis.min.js" defer></script>
-<script src="app.js?v=20261223a" defer></script>
+<script src="app.js?v=20261224b" defer></script>
+<script src="site.js?v=20261224b" defer></script>
 <script type="module" src="gl.js?v=20261221n"></script>
 </body>
 </html>

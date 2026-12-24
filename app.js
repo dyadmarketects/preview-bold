@@ -60,8 +60,9 @@
   const dd = $('[data-dd]'), ddBtn = $('.dd__btn', dd);
   let ddTimer;
   const setDD = (on) => { dd.classList.toggle('open', on); ddBtn.setAttribute('aria-expanded', on); };
-  ddBtn.addEventListener('click', e => { e.stopPropagation(); setDD(!dd.classList.contains('open')); });
-  dd.addEventListener('mouseenter', () => { if (window.matchMedia('(hover:hover)').matches) { clearTimeout(ddTimer); setDD(true); } });
+  let ddAt = 0; // a click right after hover opened it should not shut it again
+  ddBtn.addEventListener('click', e => { e.stopPropagation(); if (dd.classList.contains('open') && performance.now() - ddAt < 700) return; setDD(!dd.classList.contains('open')); });
+  dd.addEventListener('mouseenter', () => { if (window.matchMedia('(hover:hover)').matches) { clearTimeout(ddTimer); if (!dd.classList.contains('open')) ddAt = performance.now(); setDD(true); } });
   dd.addEventListener('mouseleave', () => { if (window.matchMedia('(hover:hover)').matches) ddTimer = setTimeout(() => setDD(false), 220); });
   document.addEventListener('click', e => { if (!dd.contains(e.target)) setDD(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { setDD(false); setMenu(false); } });
@@ -158,13 +159,6 @@
     };
     requestAnimationFrame(tick);
   });
-  const form = $('#form');
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const msg = $('.form__msg', form); msg.hidden = false;
-    if (hasGsap && !reduced) gsap.from(msg, { y: 10, opacity: 0, duration: .6, ease: 'expo.out' });
-  });
-
   /* ---------------- text splits ---------------- */
   const belief = $('.belief');
   belief.innerHTML = belief.textContent.trim().split(/\s+/).map(w => `<span class="bw">${w}</span>`).join(' ');

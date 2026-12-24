@@ -32,8 +32,9 @@
   const dd = $('[data-dd]'), db = $('.dd__btn', dd); let dt;
   const setDD = on => { dd.classList.toggle('open', on); db.setAttribute('aria-expanded', on); };
   const hov = () => matchMedia('(hover:hover)').matches;
-  db.addEventListener('click', e => { e.stopPropagation(); setDD(!dd.classList.contains('open')); });
-  dd.addEventListener('mouseenter', () => { if (hov()) { clearTimeout(dt); setDD(true); } });
+  let ddAt = 0;
+  db.addEventListener('click', e => { e.stopPropagation(); if (dd.classList.contains('open') && performance.now() - ddAt < 700) return; setDD(!dd.classList.contains('open')); });
+  dd.addEventListener('mouseenter', () => { if (hov()) { clearTimeout(dt); if (!dd.classList.contains('open')) ddAt = performance.now(); setDD(true); } });
   dd.addEventListener('mouseleave', () => { if (hov()) dt = setTimeout(() => setDD(false), 220); });
   const burger = $('.burger'), mnav = $('#mnav');
   const setMenu = on => {
@@ -105,7 +106,8 @@
   deal('.fit__row'); deal('.duo'); deal('.more__g'); deal('.trio__g'); deal('.crew');
   $$('.rows').forEach(g => gsap.from(g.children, { opacity: 0, x: 60, duration: .8, ease: 'expo.out', stagger: .08, clearProps: clear, scrollTrigger: { trigger: g, start: 'top 84%', once: true } }));
   $$('main > section .tearbox').forEach(t => gsap.from(t, { scale: .25, rotate: 16, opacity: 0, duration: 1.2, ease: 'back.out(1.3)', scrollTrigger: { trigger: t, start: 'top 84%', once: true } }));
-  $$('.band .fig, .faq__side img, .end__a .cut, .doc__p img').forEach(t => gsap.from(t, { y: 90, opacity: 0, duration: 1.1, delay: .2, ease: 'back.out(1.4)', scrollTrigger: { trigger: t.parentElement, start: 'top 82%', once: true } }));
+  $$('.band .fig, .faq__side img, .doc__p img').forEach(t => gsap.from(t, { y: 90, opacity: 0, duration: 1.1, delay: .2, ease: 'back.out(1.4)', scrollTrigger: { trigger: t.parentElement, start: 'top 82%', once: true } }));
+  $$('.end .form').forEach(t => gsap.from(t, { y: 80, rotate: 2.5, opacity: 0, duration: 1.1, ease: 'expo.out', clearProps: clear, scrollTrigger: { trigger: t, start: 'top 86%', once: true } }));
   $$('.kraft').forEach(t => gsap.from(t, { rotate: -9, y: 60, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: t, start: 'top 84%', once: true } }));
   $$('.pic, .prose > *:not(.h2), .phase__n').forEach(t => gsap.from(t, { y: 44, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: t, start: 'top 88%', once: true } }));
   $$('.pic > img, .band .fig').forEach(t => gsap.to(t, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: t.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));

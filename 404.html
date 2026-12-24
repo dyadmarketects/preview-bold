@@ -29,12 +29,12 @@ a.btn.g{background:none;color:var(--ink);border-color:var(--ink)}
   <h1>This page is <em>in the chair.</em></h1>
   <p class="hand">we're finishing it for launch</p>
   <p>The full page for this topic is being designed now. In the meantime, the homepage has a short answer for every treatment, and our team is happy to talk through anything you're wondering about.</p>
-  <div class="b"><a class="btn" id="home" href="/">Back to the homepage</a><a class="btn g" id="contact" href="/#contact">Request a visit</a></div>
+  <div class="b"><a class="btn" id="home" href="/">Back to the homepage</a><a class="btn g" id="contact" href="/contact-us/">Request a visit</a></div>
 </div>
 <script>
   const base = location.hostname.endsWith('github.io') ? '/' + location.pathname.split('/')[1] + '/' : '/';
   document.getElementById('home').href = base + '#care';
-  document.getElementById('contact').href = base + '#contact';
+  document.getElementById('contact').href = base + 'contact-us/';
 </script>
 </body>
 </html>

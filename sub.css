@@ -310,3 +310,20 @@
 .band .split>div:not(.band__art){position:relative;z-index:3}
 .nav__link{white-space:nowrap}
 @media (min-width:861px) and (max-width:1200px){.sub .nav .brand__word{max-width:0!important;opacity:0;overflow:hidden;margin-left:-12px}.sub .nav__link{padding-inline:12px}}
+
+/* request form on every page */
+.end__g{align-items:start}
+.end .form{--ink:#243254;--ink-2:#4E5B7C;--line:#e4dccf;--em:var(--red);color:var(--ink)}
+.end .form h3{font:700 clamp(1.4rem,2vw,1.8rem)/1.1 var(--sans);letter-spacing:-.03em}
+.end .form p{max-width:none;margin:0;font-size:14px;color:var(--ink-2)}
+.end .form .form__msg{font-size:15px;color:var(--ink)}
+.end__a{max-width:300px;margin:34px 0 0}
+.end--contact{padding-top:96px}
+.end--contact .end__facts{display:grid;gap:14px;margin-top:30px}
+.end__facts li{display:grid;grid-template-columns:96px 1fr;gap:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.2);font-size:17px;line-height:1.45}
+.end__facts b{font-weight:600;color:#9AF0D3}
+.end__facts a{font-weight:600}
+.find{background:var(--mint);padding:112px 0 120px}
+.find.tear{--tc:var(--mint)}
+.find .rev__visit{margin-top:0}
+@media (max-width:860px){.end__a{display:none}.find{padding:84px 0}.find .rev__visit{grid-template-columns:1fr}}

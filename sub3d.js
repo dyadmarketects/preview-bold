@@ -78,7 +78,7 @@ async function start() {
     if (w !== W || h !== H) { W = w; H = h; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
     const now = window.__now ? window.__now() : performance.now(), t = RM ? 0 : (now - t0) / 1000, a = A.getBoundingClientRect(), b = B ? B.getBoundingClientRect() : a;
     const ay = a.top + a.height / 2 + scrollY, by = b.top + b.height / 2 + scrollY;
-    const s0 = Math.max(0, ay - innerHeight * .5), s1 = Math.max(s0 + 1, by - innerHeight * .5), k = ez(cl((scrollY - s0) / (s1 - s0)));
+    const s0 = Math.max(0, ay - innerHeight * .5), s1 = Math.max(s0 + 1, by - innerHeight * .5), k = B ? ez(cl((scrollY - s0) / (s1 - s0))) : 0;
     const px = mix(a.left + a.width / 2, b.left + b.width / 2, k) - lay.left, py = mix(a.top + a.height / 2, b.top + b.height / 2, k) - lay.top;
     const size = mix(a.width * .8 * big, b.width * .94, k), vh = 2 * cam.position.z * Math.tan(cam.fov * Math.PI / 360), I = arrive();
     sx += (mx - sx) * .06; sy += (my - sy) * .06;
@@ -96,7 +96,7 @@ async function start() {
     if (parts.beam) parts.beam.forEach(m => { m.geometry.setDrawRange(0, Math.floor(600 * p) * 48); m.rotation.y = -t * .5; });
     rig.updateMatrixWorld(true);
     clips.forEach(q => q.l.forEach((pl, i) => q.w[i].copy(pl).applyMatrix4(q.h.matrixWorld)));
-    const gone = cl((innerHeight * .42 - (b.top + b.height / 2)) / (innerHeight * .3));
+    const gone = !B ? 0 : cl((innerHeight * .42 - (b.top + b.height / 2)) / (innerHeight * .3));
     R.domElement.style.opacity = (cl(I * 5) * mix(1, .62, k) * (1 - gone) * (mob() ? 1 - .72 * Math.sin(k * Math.PI) ** .7 : 1)).toFixed(3);
     R.render(scene, cam);
   };
