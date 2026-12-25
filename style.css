@@ -1867,3 +1867,13 @@ body{font-weight:400;letter-spacing:.002em}
 @media (max-width:760px){.bp__left,.bp__side{z-index:6}}
 .bp--in{transform:none!important;position:relative!important}
 .bp__head .h2,.bp__sub{text-shadow:0 0 3px #243254,0 0 10px #243254,0 0 20px #243254,0 0 34px #243254}
+/* Blueprint on portrait tablets and small laptops: three columns that shrink to fit */
+@media (min-width:761px) and (max-width:1100px){
+  .bp__inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);column-gap:clamp(16px,2.4vw,30px)}
+  .bp__left,.bp__side{max-width:none;min-width:0}
+  .bp__steps button{font-size:clamp(1.25rem,2.6vw,1.8rem);gap:10px}
+  .bp__side .bp__motto{font-size:clamp(20px,2.5vw,26px)}
+  .bp__side .btn{padding-left:16px;gap:8px;font-size:clamp(11.5px,1.45vw,14px);letter-spacing:.02em;max-width:100%}
+}
+.nav__link{white-space:nowrap}
+@media (min-width:981px) and (max-width:1099px){.nav .brand__word{max-width:0!important;opacity:0!important;overflow:hidden;margin-left:-12px}.nav__link{padding-inline:12px}}
