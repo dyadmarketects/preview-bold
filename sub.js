@@ -11,7 +11,7 @@
     if (window.Lenis) {
       lenis = new Lenis({ duration: 1.1, smoothWheel: true, wheelMultiplier: .95 });
       lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+      gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); window.__lenis = lenis;
     }
   }
   /* nav */
@@ -29,21 +29,7 @@
     nav.classList.toggle('is-solid', scrollY > 30);
   };
   addEventListener('scroll', theme, { passive: true }); addEventListener('resize', theme); theme();
-  const dds = $$('[data-dd]').map(el => ({ el, btn: $('.dd__btn', el), at: 0, t: 0 })), hov = () => matchMedia('(hover:hover)').matches;
-  const ddSet = (d, on) => { d.el.classList.toggle('open', on); d.btn.setAttribute('aria-expanded', on); if (on) dds.forEach(o => o !== d && ddSet(o, false)); };
-  const setDD = on => dds.forEach(d => ddSet(d, on));
-  dds.forEach(d => {
-    d.btn.addEventListener('click', e => { e.stopPropagation(); if (d.el.classList.contains('open') && performance.now() - d.at < 700) return; ddSet(d, !d.el.classList.contains('open')); });
-    d.el.addEventListener('mouseenter', () => { if (hov()) { clearTimeout(d.t); if (!d.el.classList.contains('open')) d.at = performance.now(); ddSet(d, true); } });
-    d.el.addEventListener('mouseleave', () => { if (hov()) d.t = setTimeout(() => ddSet(d, false), 220); });
-  });
-  const burger = $('.burger'), mnav = $('#mnav');
-  const setMenu = on => {
-    document.body.classList.toggle('menu-open', on); burger.setAttribute('aria-expanded', on);
-    burger.setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); mnav.setAttribute('aria-hidden', !on);
-    if (lenis) on ? lenis.stop() : lenis.start();
-  };
-  burger.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  const { setMenu, setDD } = window.KHNAV;
   const dock = $('.dock'), dkt = $('.dock-t', dock);
   const setDock = on => { dock.classList.toggle('on', on); dkt.setAttribute('aria-expanded', on); };
   dkt.addEventListener('click', () => setDock(!dock.classList.contains('on')));
@@ -52,14 +38,11 @@
     const s = scrollY > innerHeight * .7 && e > innerHeight * .6; dock.classList.toggle('show', s); if (!s) setDock(false);
   }, { passive: true });
   document.addEventListener('click', e => {
-    dds.forEach(d => { if (!d.el.contains(e.target)) ddSet(d, false); });
     if (!e.target.closest('.dock')) setDock(false);
-    const b = e.target.closest('.acc__btn');
-    if (b) { const i = b.closest('.acc__item'), on = !i.classList.contains('open'); i.classList.toggle('open', on); b.setAttribute('aria-expanded', on); if (ok) setTimeout(() => ScrollTrigger.refresh(), 600); }
     const a = e.target.closest('a[href^="#"]'), t = a && a.hash.length > 1 && $(a.hash);
     if (t) { e.preventDefault(); setMenu(false); lenis ? lenis.scrollTo(t, { offset: -70, duration: 1.3 }) : t.scrollIntoView(); }
   });
-  addEventListener('keydown', e => { if (e.key === 'Escape') { setDD(false); setMenu(false); setDock(false); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape') setDock(false); });
 
   const S = window.__SUB = { intro: ok ? 0 : 1 };
   if (!ok) return;
@@ -107,7 +90,7 @@
     gsap.from('.mshow__p > div', { opacity: 0, x: 50, duration: .9, ease: 'expo.out', stagger: .12, clearProps: clear, scrollTrigger: { trigger: '.mshow__p', start: 'top 86%', once: true } });
   }
   /* gentle depth on the hero collage */
-  if (hov()) {
+  if (matchMedia('(hover:hover)').matches) {
     const cuts = $$('.sh .cut, .sh .cloudy').map((el, i) => ({ x: gsap.quickTo(el, 'xPercent', { duration: .9 }), y: gsap.quickTo(el, 'yPercent', { duration: .9 }), k: 4 + i * 2.5 }));
     tl.eventCallback('onComplete', () => addEventListener('pointermove', e => { if (scrollY > innerHeight) return; const mx = e.clientX / innerWidth - .5, my = e.clientY / innerHeight - .5; cuts.forEach(c => { c.x(-mx * c.k); c.y(-my * c.k); }); }, { passive: true }));
   }

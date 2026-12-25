@@ -5,11 +5,44 @@
      Every form on the site uses it. While it is empty, forms say plainly that nothing was sent. */
   const ENDPOINT = '';
 
-  /* services open to show their treatments, one at a time */
+  /* ---- menus ---- */
+  const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const root = document.documentElement, burger = $('.burger'), mnav = $('#mnav');
+  const dds = $$('[data-dd]').map(el => ({ el, btn: $('.dd__btn', el), t: 0 })), canHover = () => matchMedia('(hover:hover)').matches;
+  const ddSet = (d, on) => { clearTimeout(d.t); d.el.classList.toggle('open', on); d.btn.setAttribute('aria-expanded', on); if (on) dds.forEach(o => o !== d && ddSet(o, false)); };
+  const setDD = on => dds.forEach(d => ddSet(d, on));
+  dds.forEach(d => {
+    // mouse: point to open, click to go to the page. Touch: first tap opens, second tap goes to the page.
+    d.btn.addEventListener('click', e => { if (!canHover() && !d.el.classList.contains('open')) { e.preventDefault(); ddSet(d, true); } });
+    d.btn.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); ddSet(d, true); const a = $('.dd__panel a', d.el); if (e.key === 'ArrowDown' && a) requestAnimationFrame(() => a.focus()); } });
+    d.el.addEventListener('mouseenter', () => { if (canHover()) { clearTimeout(d.t); d.t = setTimeout(() => ddSet(d, true), dds.some(o => o.el.classList.contains('open')) ? 0 : 90); } });
+    d.el.addEventListener('mouseleave', () => { if (canHover()) { clearTimeout(d.t); d.t = setTimeout(() => ddSet(d, false), 240); } });
+    d.el.addEventListener('focusout', e => { if (e.relatedTarget && !d.el.contains(e.relatedTarget)) ddSet(d, false); });
+  });
+  document.addEventListener('click', e => dds.forEach(d => { if (!d.el.contains(e.target)) ddSet(d, false); }));
+  const setMenu = on => {
+    document.body.classList.toggle('menu-open', on); burger.setAttribute('aria-expanded', on);
+    burger.setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); mnav.setAttribute('aria-hidden', !on);
+    const l = window.__lenis; if (l) on ? l.stop() : l.start();
+  };
+  burger.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  matchMedia('(min-width:1181px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { const o = dds.find(d => d.el.classList.contains('open')); setDD(false); if (o && o.el.contains(document.activeElement)) o.btn.focus(); if (document.body.classList.contains('menu-open')) { setMenu(false); burger.focus(); } } });
+  window.KHNAV = { setMenu, setDD };
+
+  /* ---- anything that folds open: in every set, opening one closes the others ---- */
+  let rt; const settle = el => { if (!window.ScrollTrigger || el.closest('.flip, .mnav')) return; clearTimeout(rt); rt = setTimeout(() => ScrollTrigger.refresh(), 650); };
+  const fold = (item, btn, group, sel) => {
+    const on = !item.classList.contains('open');
+    $$(sel, group).forEach(x => { if (x !== item && x.classList.contains('open') && x.parentElement === item.parentElement) { x.classList.remove('open'); const b = $('[aria-expanded]', x); if (b) b.setAttribute('aria-expanded', false); } });
+    item.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); settle(item);
+  };
   document.addEventListener('click', e => {
-    const b = e.target.closest('.smenu__t'); if (!b) return;
-    const li = b.closest('.smenu__i'), on = !li.classList.contains('open');
-    li.parentElement.querySelectorAll('.smenu__i').forEach(x => { const o = x === li && on, t = x.querySelector('.smenu__t'); x.classList.toggle('open', o); if (t) t.setAttribute('aria-expanded', o); });
+    let b;
+    if (b = e.target.closest('.mm1[aria-expanded], .mm2[aria-expanded]')) { const i = b.closest('.mmx'); return fold(i, b, i.parentElement, '.mmx'); }
+    if (b = e.target.closest('.acc__btn')) { const i = b.closest('.acc__item'); return fold(i, b, i.parentElement, '.acc__item'); }
+    if (b = e.target.closest('.fee__row')) { const i = b.closest('.fee'); return fold(i, b, i.parentElement, '.fee'); }
+    if (b = e.target.closest('.acc__morebtn')) { b.closest('.acc').classList.add('show-all'); b.setAttribute('aria-expanded', true); settle(b); }
   });
 
   document.querySelectorAll('[data-form]').forEach(f => f.addEventListener('submit', async e => {

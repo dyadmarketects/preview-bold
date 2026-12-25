@@ -39,13 +39,14 @@
   const layers = $$('main > section, .foot');
   let navBg = '';
   function navTheme() {
+    if (KH.washing) return;
     const y = (nav.offsetHeight || 70) / 2;
     let dark = false;
     for (let i = layers.length - 1; i >= 0; i--) {
       const r = layers[i].getBoundingClientRect();
       if (r.top <= y && r.bottom >= y) {
-        dark = layers[i].getAttribute('data-nav') === 'dark';
-        const bg = getComputedStyle(layers[i]).backgroundColor;
+        dark = layers[i].getAttribute('data-nav') === 'dark' && !(KH.white && layers[i].id === 'team');
+        const bg = KH.white && layers[i].id === 'team' ? 'rgb(255, 255, 255)' : getComputedStyle(layers[i]).backgroundColor;
         if (bg && bg !== navBg && bg !== 'rgba(0, 0, 0, 0)') { navBg = bg; nav.style.setProperty('--navbg', bg); }
         break;
       }
@@ -57,32 +58,13 @@
   window.addEventListener('resize', navTheme);
   navTheme();
 
-  const dds = $$('[data-dd]').map(el => ({ el, btn: $('.dd__btn', el), at: 0, t: 0 }));
-  const ddSet = (d, on) => { d.el.classList.toggle('open', on); d.btn.setAttribute('aria-expanded', on); if (on) dds.forEach(o => o !== d && ddSet(o, false)); };
-  const setDD = on => dds.forEach(d => ddSet(d, on));
-  const hoverable = () => window.matchMedia('(hover:hover)').matches;
-  dds.forEach(d => { // a click right after hover opened it should not shut it again
-    d.btn.addEventListener('click', e => { e.stopPropagation(); if (d.el.classList.contains('open') && performance.now() - d.at < 700) return; ddSet(d, !d.el.classList.contains('open')); });
-    d.el.addEventListener('mouseenter', () => { if (hoverable()) { clearTimeout(d.t); if (!d.el.classList.contains('open')) d.at = performance.now(); ddSet(d, true); } });
-    d.el.addEventListener('mouseleave', () => { if (hoverable()) d.t = setTimeout(() => ddSet(d, false), 220); });
-  });
-  document.addEventListener('click', e => { dds.forEach(d => { if (!d.el.contains(e.target)) ddSet(d, false); }); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { setDD(false); setMenu(false); } });
-
-  const burger = $('.burger'), mnav = $('#mnav');
-  function setMenu(on) {
-    document.body.classList.toggle('menu-open', on);
-    burger.setAttribute('aria-expanded', on);
-    burger.setAttribute('aria-label', on ? 'Close menu' : 'Open menu');
-    mnav.setAttribute('aria-hidden', !on);
-    if (lenis) on ? lenis.stop() : lenis.start();
-  }
-  burger.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  const { setMenu, setDD } = window.KHNAV;
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const id = a.getAttribute('href');
     if (id.length < 2) return;
-    const t = $(id);
+    let t = $(id);
     if (!t) return;
+    if (!t.offsetHeight) { const p = $('.portal'), s = p.parentElement.classList.contains('pin-spacer') ? p.parentElement : p; t = null; e.preventDefault(); const y = s.getBoundingClientRect().bottom + scrollY - innerHeight; return lenis ? lenis.scrollTo(y, { duration: 2 }) : scrollTo(0, y); }
     e.preventDefault();
     setMenu(false); setDD(false);
     scrollToEl(t);
@@ -101,22 +83,6 @@
   }
 
   /* ---------------- accordions / fees / carousel / form ---------------- */
-  let refreshT;
-  const lateRefresh = () => { if (!hasGsap) return; clearTimeout(refreshT); refreshT = setTimeout(() => ScrollTrigger.refresh(), 600); };
-  // delegated, so the copies the looping carousels make work too
-  document.addEventListener('click', e => {
-    const b = e.target.closest('.acc__btn');
-    if (b) {
-      const item = b.closest('.acc__item'), on = !item.classList.contains('open');
-      item.classList.toggle('open', on); b.setAttribute('aria-expanded', on); lateRefresh(); return;
-    }
-    const m = e.target.closest('.acc__morebtn');
-    if (m) { m.closest('.acc').classList.add('show-all'); m.setAttribute('aria-expanded', true); lateRefresh(); }
-  });
-  $$('.fee__row').forEach(b => b.addEventListener('click', () => {
-    const f = b.closest('.fee'); const on = !f.classList.contains('open');
-    f.classList.toggle('open', on); b.setAttribute('aria-expanded', on); lateRefresh();
-  }));
   const swPaths = $$('.bp__swirl path').map(p => ({ el: p, u0: +p.dataset.u0, u1: +p.dataset.u1 }));
   if (swPaths.length) gsap.ticker.add(() => {
     const host = $('.bp__tooth'); if (host && host.classList.contains('gl-live')) return;
@@ -127,7 +93,8 @@
   $$('[data-car]').forEach(car => {
     const track = $('.car__track', car);
     const items = [...track.children];
-    items.forEach(el => { const c = el.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('a,button').forEach(a => a.tabIndex = -1); if (c.tabIndex !== undefined && c.matches('a')) c.tabIndex = -1; track.appendChild(c); });
+    const twin = el => { const c = el.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('a,button').forEach(a => a.tabIndex = -1); if (c.tabIndex !== undefined && c.matches('a')) c.tabIndex = -1; track.appendChild(c); };
+    do items.forEach(twin); while (track.children.length * items[0].offsetWidth < innerWidth * 2 + items.length * items[0].offsetWidth && track.children.length < 60);
     const gap = () => parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 20;
     const loopW = () => items[items.length - 1].offsetLeft + items[items.length - 1].offsetWidth + gap() - items[0].offsetLeft;
     const step = () => items[0].getBoundingClientRect().width + gap();
@@ -146,6 +113,7 @@
       nudge = { from, to, t0, d };
     }));
     new IntersectionObserver(es => { inView = es[0].isIntersecting; }, { rootMargin: '100px' }).observe(car);
+    pos = step() * .55; track.scrollLeft = pos;   // cards run edge to edge from the first moment
     const tick = now => {
       requestAnimationFrame(tick);
       const dt = Math.min(.05, (now - last) / 1000); last = now;
@@ -330,6 +298,10 @@
   };
   // intro
   const heroIntro = () => {
+    const wasPre = doc.classList.contains('pre') && getComputedStyle($('.portal .hero__title')).visibility === 'hidden'; doc.classList.remove('pre');
+    // never hide something the visitor can already see: if the logo has lifted (slow connection), leave the hero as it is
+    const ov = $('.lintro'), an = ov && ov.getAnimations ? ov.getAnimations()[0] : null;
+    if (doc.classList.contains('intro') ? !an || an.currentTime > 700 : !wasPre) return;
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
     tl.fromTo('.portal__zoom .zoom-in', { scale: .4, rotation: -14, autoAlpha: 0 }, { scale: 1, rotation: 0, autoAlpha: 1, duration: reduced ? .01 : 1.8, ease: 'elastic.out(1,.62)' }, 0)
       .from('.portal .zoom__sun', { scale: 0, duration: 1.2 }, .3)
@@ -341,7 +313,8 @@
       .fromTo('.scrib--hero .scrib__b', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: reduced ? .01 : .7, ease: 'sine.inOut' }, 2.02)
       .from('.note--hero > *', { opacity: 0, scale: .6, rotation: -14, duration: .9, ease: 'back.out(2)', stagger: .12 }, 1.3);
   };
-  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 1200))]).then(heroIntro);
+  const wait = doc.classList.contains('intro') ? 380 : 0;
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 450))]).then(() => { const an = $('.lintro') && $('.lintro').getAnimations ? $('.lintro').getAnimations()[0] : null, t = an ? an.currentTime || 0 : 0; setTimeout(heroIntro, Math.max(0, wait - t)); });
 
   // the tear reveal is the only part tied to the scroll; once the scene is open it plays on its own,
   // and the pin is short so a visitor who keeps scrolling simply moves on to the next section
@@ -468,168 +441,54 @@
   if (dock) ScrollTrigger.create({ start: () => { const st = ptl.scrollTrigger; return st.start + (st.end - st.start) * .9; }, endTrigger: '#contact', end: 'top 60%',
     onToggle: s => { dock.classList.toggle('show', s.isActive); if (!s.isActive) { dock.classList.remove('on'); $('.dock-t', dock).setAttribute('aria-expanded', false); } } });
 
-  /* ================= 2 · WHAT WE DO: a turning wheel of cards. Scroll-in: big + fast, then it shrinks and settles.
-     Click any card: it turns to the front, then flips over (180deg) while growing to reveal the answers on its back. ================= */
+  /* ================= 2 · WHAT WE DO: four cards side by side. Hover changes colour and lifts the card;
+     click or tap anywhere (or press and hold on a phone) and it flips over to the answers. ================= */
   (() => {
-    const wheel = $('.wheel'); if (!wheel) return;
-    const stage = $('.wheel__stage', wheel), rot = $('.wheel__rot', stage), real = $$('.wcard', stage), tabs = $$('.wheel__tab', wheel);
-    const ring = $('.wheel__ring circle', stage), cursor = $('.wheel__cursor', stage);
-    // a short list is repeated around the wheel so it always looks full; the copies are hidden from screen readers and the keyboard
-    const M = real.length, cards = real.slice();
-    while (cards.length < 6) real.forEach(c => {
-      const k = c.cloneNode(true); k.dataset.i = cards.length; k.setAttribute('aria-hidden', 'true'); k.removeAttribute('aria-labelledby');
-      $$('[id]', k).forEach(el => el.removeAttribute('id')); $$('button,a', k).forEach(el => { el.tabIndex = -1; });
-      rot.appendChild(k); cards.push(k);
-    });
-    const N = cards.length, mod = (a, n) => ((a % n) + n) % n;
-    const G = { p: 0, R: 1000, step: 21, spread: 500, top: 70, ch: 500, cur: 0, intro: reduced ? 1 : 0 };
-    let target = null, hover = false, drag = null, vel = 0, hold = 0, inView = false, open = false, last = performance.now();
-    const SPEED = .11;                      // cards per second: a slow, calm turn
-    function layout() {
-      const W = stage.clientWidth, mob = W < 761, card = cards[0];
-      G.ch = card.offsetHeight;
-      G.step = mob ? 22 : 21;
-      G.spread = mob ? W * .97 : Math.min(W * .42, card.offsetWidth * 1.72);   // distance between neighbouring card centres
-      G.R = G.spread / Math.sin(G.step * Math.PI / 180);
-      G.top = mob ? 34 : 64;
-      stage.style.setProperty('--wtop', G.top + 'px');
-      stage.style.setProperty('--rot-oy', (G.top + G.ch / 2) + 'px');
-      stage.style.height = Math.round(G.top + G.ch + (mob ? 64 : 96)) + 'px';
-      const svg = ring.ownerSVGElement; svg.setAttribute('viewBox', `0 0 ${W} ${stage.clientHeight}`);
-      ring.setAttribute('cx', W / 2); ring.setAttribute('cy', G.top + G.ch / 2 + G.R); ring.setAttribute('r', G.R);
-      render();
+    const row = $('.svcs'); if (!row) return;
+    const cards = $$('.wcard', row); let open = false, busy = 0;
+    if (hasGsap && !reduced) {
+      gsap.from(cards, { y: 130, rotation: i => (i % 2 ? 6 : -6), opacity: 0, duration: 1.05, stagger: .1, ease: 'back.out(1.25)', clearProps: 'transform,opacity', scrollTrigger: { trigger: row, start: 'top 82%', once: true } });
+      $$('.svc__front, .svc__pop, .svc__cloud, .svc__moon', row).forEach((el, i) => gsap.to(el, { y: -8 - (i % 3) * 3, rotation: i % 2 ? 2.4 : -2.4, duration: 2.6 + (i % 4) * .45, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: (i % 6) * .35 }));
     }
-    function render() {
-      // scroll-in intro: the wheel starts big and a few cards "behind", and spins forward into place as you scroll
-      const e = 1 - Math.pow(1 - G.intro, 3);
-      const p = G.p - (1 - e) * 3.4;
-      rot.style.transform = e < 1 ? `scale(${(1 + (1 - e) * 1.25).toFixed(4)})` : '';
-      rot.style.opacity = Math.min(1, G.intro * 3.5).toFixed(3);
-      let best = 0, bd = 99;
-      cards.forEach((c, i) => {
-        const d = mod(i - p + N / 2, N) - N / 2, a = d * G.step, r = a * Math.PI / 180;
-        const vis = Math.abs(d) < 2.7;
-        c.style.transform = `translate3d(${(G.R * Math.sin(r)).toFixed(1)}px,${(G.R * (1 - Math.cos(r))).toFixed(1)}px,0) rotate(${a.toFixed(2)}deg)`;
-        c.style.visibility = vis ? 'visible' : 'hidden';
-        c.style.zIndex = 20 - Math.round(Math.abs(d) * 4);
-        if (Math.abs(d) < bd) { bd = Math.abs(d); best = i; }
-        if (vis && !reduced) $$('[data-depth]', c).forEach(el => { el.style.translate = `${(-d * +el.dataset.depth * 30).toFixed(1)}px 0`; });
-      });
-      if (best !== G.cur || !tabs[best % M].classList.contains('on')) tabs.forEach((t, i) => t.classList.toggle('on', i === best % M));
-      G.cur = best;
-    }
-    const goTo = i => { const d = mod(i - G.p + N / 2, N) - N / 2; target = G.p + d; vel = 0; hold = performance.now() + 3500; };
-    const goKind = i => { let b = i, bd = 99; for (let k = i; k < N; k += M) { const d = Math.abs(mod(k - G.p + N / 2, N) - N / 2); if (d < bd) { bd = d; b = k; } } goTo(b); };   // nearest copy of a service
-    const nudge = dir => { const base = target !== null ? target : Math.round(G.p); target = base + dir; vel = 0; hold = performance.now() + 3500; };
-    $('.wheel__arrow--prev', stage).addEventListener('click', () => nudge(-1));
-    $('.wheel__arrow--next', stage).addEventListener('click', () => nudge(1));
-    tabs.forEach((t, i) => t.addEventListener('click', () => goKind(i)));
-    cards.forEach(c => {
-      c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
-      c.addEventListener('pointerleave', () => { hover = false; });
+    cards.forEach((c, i) => {
+      let t = 0, x = 0, y = 0, held = false; const drop = () => { clearTimeout(t); c.classList.remove('is-press'); };
+      c.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; held = false; x = e.clientX; y = e.clientY; c.classList.add('is-press'); t = setTimeout(() => { held = true; busy = performance.now(); openCard(i); }, 420); });
+      c.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' && Math.hypot(e.clientX - x, e.clientY - y) > 10) drop(); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => c.addEventListener(n, drop));
+      c.addEventListener('contextmenu', e => { if (held || c.classList.contains('is-press')) e.preventDefault(); });
+      c.addEventListener('click', () => { drop(); if (!held) openCard(i); held = false; });
     });
-    // drag (mouse or touch); a click/tap anywhere on a card opens it
-    stage.addEventListener('pointerdown', e => {
-      if (e.button !== 0 || e.target.closest('.wheel__arrow')) return;
-      drag = { x0: e.clientX, y0: e.clientY, p0: G.p, lx: e.clientX, lt: performance.now(), v: 0, moved: false, id: e.pointerId, card: e.target.closest('.wcard') };
-      target = null; vel = 0;
-    });
-    addEventListener('pointermove', e => {
-      if (cursor && e.pointerType === 'mouse') {
-        const r = stage.getBoundingClientRect(), inside = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
-        cursor.classList.toggle('on', inside && !e.target.closest('.wheel__arrow') && !open);
-        if (inside) cursor.style.translate = `${e.clientX - r.left}px ${e.clientY - r.top}px`;
-      }
-      if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.x0;
-      if (!drag.moved) {
-        if (Math.abs(dx) < 7) return;
-        if (Math.abs(e.clientY - drag.y0) > Math.abs(dx)) { drag = null; return; }   // vertical swipe: let the page scroll
-        drag.moved = true; stage.classList.add('is-drag'); try { stage.setPointerCapture(e.pointerId); } catch (_) {}
-      }
-      const now = performance.now(), dt = Math.max(1, now - drag.lt);
-      drag.v = drag.v * .6 + ((e.clientX - drag.lx) / dt) * .4; drag.lx = e.clientX; drag.lt = now;
-      G.p = drag.p0 - dx / G.spread;
-    });
-    const endDrag = () => {
-      if (!drag) return;
-      if (drag.moved) { vel = Math.max(-4, Math.min(4, -drag.v * 1000 / G.spread)); hold = performance.now() + 3000; }
-      else if (drag.card) openCard(+drag.card.dataset.i);
-      drag = null; stage.classList.remove('is-drag');
-    };
-    addEventListener('pointerup', endDrag); addEventListener('pointercancel', () => { drag = null; stage.classList.remove('is-drag'); });
-    stage.addEventListener('pointerleave', () => cursor && cursor.classList.remove('on'));
-    stage.addEventListener('dragstart', e => e.preventDefault());
-    // keyboard: the Questions, answered button (Enter/Space) opens its card; focusing a side card turns it to the front
-    stage.addEventListener('click', e => { const b = e.target.closest('.wcard__qa'); if (b && e.detail === 0) openCard(+b.dataset.qa); });
-    stage.addEventListener('focusin', e => { const c = e.target.closest('.wcard'); if (c && +c.dataset.i !== G.cur) goTo(+c.dataset.i); hold = performance.now() + 6000; });
-    new IntersectionObserver(es => { inView = es[0].isIntersecting; }, { rootMargin: '120px' }).observe(stage);
-    if (hasGsap && !reduced) ScrollTrigger.create({ trigger: stage, start: 'top 98%', end: 'top 32%', scrub: .5, onUpdate: s => { G.intro = s.progress; } , onRefresh: s => { G.intro = s.progress; } });
-    const tick = now => {
-      requestAnimationFrame(tick);
-      const dt = Math.min(.05, (now - last) / 1000); last = now;
-      if (!inView) return;
-      if (drag) { /* position follows the pointer */ }
-      else if (target !== null) { G.p += (target - G.p) * Math.min(1, dt * 5.5); if (Math.abs(target - G.p) < .0008) { G.p = target; target = null; } }
-      else if (vel) { G.p += vel * dt; vel *= Math.pow(.035, dt); if (Math.abs(vel) < .12) { vel = 0; target = Math.round(G.p); } }
-      else if (!reduced && !hover && !open && now > hold) G.p += SPEED * dt * (1 + (1 - G.intro) * 2.5);   // a touch quicker while it arrives
-      render();
-    };
-    layout(); requestAnimationFrame(tick);
-    addEventListener('resize', layout);
-    if (document.fonts) document.fonts.ready.then(layout);
-
-    // ---- the card flip ----
     const flip = $('.flip'); document.body.appendChild(flip);   // above every section's stacking
     const fcard = $('.flip__card', flip), front = $('.flip__front', flip), back = $('.flip__back', flip), body = $('.qa__body', back), bg = $('.flip__bg', flip);
-    let ftl = null, srcCard = null, lastFocus = null;
+    back.setAttribute('data-lenis-prevent', '');
+    let ftl = null, src = null, lastFocus = null;
     function openCard(i) {
-      if (open) return;
-      open = true; hold = Infinity;
-      const needTurn = i !== G.cur || Math.abs(G.p - Math.round(G.p)) > .01;
-      if (needTurn) goTo(i);
-      setTimeout(() => doFlip(i), needTurn ? 760 : 0);
-    }
-    function doFlip(i) {
-      srcCard = cards[i]; lastFocus = document.activeElement;
-      const inn = $('.wcard__in', srcCard), r = inn.getBoundingClientRect();
-      const cw = inn.offsetWidth, ch = inn.offsetHeight;
-      const VW = innerWidth, VH = innerHeight, mob = VW < 761;
-      // finish size: same shape as the card for the spin, then it grows taller for the answers
-      const fw = Math.min(mob ? VW - 28 : 600, (VH - 48) * .7), fh = fw / .7, tallH = Math.min(VH - (mob ? 28 : 48), Math.max(fh, mob ? VH - 28 : 880));
-      const fl = (VW - fw) / 2, ft = (VH - fh) / 2;
-      Object.assign(fcard.style, { left: fl + 'px', top: ft + 'px', width: fw + 'px', height: fh + 'px' });
-      // front face: the real card, laid out at its own size and scaled up to the face
-      front.innerHTML = ''; const fin = inn.cloneNode(true); fin.style.cssText = `width:${cw}px;height:${ch}px;transform:scale(${fw / cw});transition:none`;
-      fin.className = 'wcard__in'; const wrap = document.createElement('div'); wrap.className = srcCard.className.replace('wcard ', 'wcard wcard--flip '); wrap.style.cssText = 'position:absolute;inset:0;transform:none;visibility:visible;margin:0;width:auto;left:0;top:0'; wrap.appendChild(fin); front.appendChild(wrap);
-      $$('[data-depth]', fin).forEach(el => el.style.translate = '');
-      body.innerHTML = ''; body.appendChild($('#qa-' + (i % M)).content.cloneNode(true)); back.scrollTop = 0;
-      flip.hidden = false; if (lenis) lenis.stop(); cursor && cursor.classList.remove('on');
-      srcCard.style.opacity = '0';
-      const sx = r.left + r.width / 2 - (fl + fw / 2), sy = r.top + r.height / 2 - (ft + fh / 2), s0 = r.width / fw;
-      ftl = gsap.timeline({ defaults: { ease: 'power3.inOut' } })
-        .set(fcard, { x: sx, y: sy, scale: s0, rotationY: 0 })
-        .to(bg, { opacity: 1, duration: .7, ease: 'sine.inOut' }, 0)
-        .to(fcard, { x: 0, y: 0, scale: 1, rotationY: 180, duration: 1.1, ease: 'power2.inOut' }, 0)
-        .to(fcard, { height: tallH, top: (VH - tallH) / 2, duration: .55, ease: 'power2.inOut' }, .85)
-        .add(() => { const f = $('.qa__x', back); f && f.focus({ preventScroll: true }); });
+      if (open) return; open = true;
+      src = cards[i]; lastFocus = document.activeElement;
+      const inn = $('.wcard__in', src), r = inn.getBoundingClientRect(), cw = inn.offsetWidth, ch = inn.offsetHeight, VW = innerWidth, VH = innerHeight, mob = VW < 761;
+      const tallH = Math.min(VH - (mob ? 28 : 48), 900), fw = Math.min(mob ? VW - 28 : 640, VW - 28), fl = (VW - fw) / 2, ft = (VH - tallH) / 2;
+      Object.assign(fcard.style, { left: fl + 'px', top: ft + 'px', width: fw + 'px', height: tallH + 'px' });   // laid out once at its final size, so nothing shifts under the pointer
+      const w = document.createElement('div'); w.className = src.className.replace('is-press', '') + ' wcard--flip'; w.removeAttribute('style');
+      const f = inn.cloneNode(true); f.style.cssText = `width:${cw}px;height:${ch}px;transform:scale(${fw / cw},${tallH / ch});transition:none`; w.appendChild(f); front.replaceChildren(w);
+      body.replaceChildren($('#qa-' + i).content.cloneNode(true)); back.scrollTop = 0;
+      flip.classList.remove('is-flat', 'is-back'); flip.hidden = false; doc.classList.add('flip-open'); if (lenis) lenis.stop(); src.style.visibility = 'hidden';
+      const q = reduced ? .01 : 1;
+      ftl = gsap.timeline({ onComplete: () => flip.classList.add('is-flat') })
+        .fromTo(bg, { opacity: 0 }, { opacity: 1, duration: .35 * q, ease: 'none' }, 0)
+        .fromTo(fcard, { x: r.left + r.width / 2 - VW / 2, y: r.top + r.height / 2 - VH / 2, scaleX: r.width / fw, scaleY: r.height / tallH }, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: .62 * q, ease: 'power2.inOut' }, 0)
+        .fromTo(fcard, { rotationY: 0 }, { rotationY: 180, duration: .62 * q, ease: 'power2.inOut', onUpdate() { flip.classList.toggle('is-back', gsap.getProperty(fcard, 'rotationY') > 90); } }, 0);
+      const x = $('.qa__x', back); setTimeout(() => x && open && x.focus({ preventScroll: true }), 330 * q);
     }
     function closeCard() {
-      if (!ftl || !open) return;
-      ftl.timeScale(1.25).reverse();
-      ftl.eventCallback('onReverseComplete', () => {
-        flip.hidden = true; srcCard.style.opacity = ''; front.innerHTML = ''; body.innerHTML = '';
-        open = false; hold = performance.now() + 1500; if (lenis) lenis.start(); ftl = null;
+      if (!ftl || !open) return; flip.classList.remove('is-flat');
+      const t = ftl; ftl = null; t.timeScale(1.2).reverse();
+      t.eventCallback('onReverseComplete', () => {
+        flip.hidden = true; src.style.visibility = ''; front.replaceChildren(); body.replaceChildren(); open = false; doc.classList.remove('flip-open'); if (lenis) lenis.start();
         if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
       });
     }
-    flip.addEventListener('click', e => { if (e.target === bg || e.target.closest('.qa__x, .qa__back')) closeCard(); });
+    flip.addEventListener('click', e => { if (e.target === bg && performance.now() - busy < 700) return; if (e.target === bg || e.target.closest('.qa__x, .qa__back')) closeCard(); });
     addEventListener('keydown', e => { if (e.key === 'Escape' && open) closeCard(); });
-
-    // entrance + gentle bob on the collage pieces
-    if (hasGsap && !reduced) {
-      $$('.wcard .svc__front, .wcard .svc__pop, .wcard .svc__cloud, .wcard .svc__moon').forEach((el, i) => gsap.to(el, { y: -8 - (i % 3) * 3, rotation: i % 2 ? 2.4 : -2.4, duration: 2.6 + (i % 4) * .45, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: (i % 6) * .35 }));
-    }
   })();
 
   /* ================= 3 · TREATMENTS ================= */
@@ -671,10 +530,10 @@
       bpHide(old);
       const t = $('.bp__tooth').getBoundingClientRect(), b = $('.bp__sky').getBoundingClientRect(), x = t.left + t.width / 2 - b.left, y = t.top + t.height / 2 - b.top, R = Math.hypot(Math.max(x, b.width - x), Math.max(y, b.height - y)) + 20;
       if (washing) { gsap.killTweensOf(washing); bpEl.dataset.bg = old; } wash.style.background = BPC[i];
-      const o = washing = { r: 0 };
+      const o = washing = { r: 0 }; KH.washing = true;
       { const r = bpEl.getBoundingClientRect(); if (r.top <= 40 && r.bottom > 40) { navBg = BPC[i]; nav.style.setProperty('--navbg', BPC[i]); } }
       gsap.set(wash, { autoAlpha: 1, clipPath: `circle(0px at ${x}px ${y}px)` });
-      gsap.to(o, { r: R, duration: reduced ? .01 : .95, ease: 'power2.inOut', onUpdate: () => { wash.style.clipPath = `circle(${o.r.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`; }, onComplete: () => { washing = null; bpEl.dataset.bg = i; requestAnimationFrame(() => { gsap.set(wash, { autoAlpha: 0 }); navTheme(); }); } });
+      gsap.to(o, { r: R, duration: reduced ? .01 : .95, ease: 'power2.inOut', onUpdate: () => { wash.style.clipPath = `circle(${o.r.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`; }, onComplete: () => { washing = null; KH.washing = false; bpEl.dataset.bg = i; requestAnimationFrame(() => requestAnimationFrame(() => { if (!washing) { gsap.set(wash, { autoAlpha: 0 }); navTheme(); } })); } });
       gsap.fromTo('.bp__disc', { scale: .82 }, { scale: 1, duration: 1.1, ease: 'elastic.out(1,.6)' });
     } else bpHide(i, true);
     if (!reduced) { bpTurn += Math.PI * 2 * (i < old ? -1 : 1); gsap.to(KH.bp, { turn: bpTurn, duration: 1.9, ease: 'power2.inOut', overwrite: 'auto' }); }
@@ -847,14 +706,21 @@
   const pols = $$('.pols .pol'), grow = $('.pol--grow'), people = $('.people');
   mm.add('(min-width: 761px)', () => {
     if (reduced) return;
-    const tl = gsap.timeline({ scrollTrigger: { trigger: people, start: 'top 58%', toggleActions: 'play none none none' } });
+    // scroll-led: the photos fly in, then past you, and "You, next" grows until it washes into the first-visit section
+    const ppl = $('.people__pin'); doc.classList.add('team-wash');
+    const g = () => { const s = Math.max(ppl.clientWidth / grow.offsetWidth, ppl.clientHeight / grow.offsetHeight) * 1.2; return { x: ppl.clientWidth / 2 - (grow.offsetLeft + grow.offsetWidth / 2), y: ppl.clientHeight / 2 - (grow.offsetTop + grow.offsetHeight / 2), s }; };
+    const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: people, start: 'top top', end: () => '+=' + Math.round(vh() * 2.7), pin: ppl, scrub: .6, invalidateOnRefresh: true,
+      onUpdate: s => { const w = s.progress > .8; if (w !== !!KH.white) { KH.white = w; navTheme(); } } } });
     pols.forEach((el, i) => {
-      const left = parseFloat(el.style.getPropertyValue('--x')) < 50, r = parseFloat(el.style.getPropertyValue('--r'));
-      tl.fromTo(el, { x: (left ? -1 : 1) * 260, y: 120 + (i % 2) * 60, rotation: r * 4, opacity: 0 }, { x: 0, y: 0, rotation: r, opacity: 1, duration: 1.15, ease: 'back.out(1.25)' }, .1 + i * .13);
+      const left = parseFloat(el.style.getPropertyValue('--x')) < 50, topRow = parseFloat(el.style.getPropertyValue('--y')) < 30, r = parseFloat(el.style.getPropertyValue('--r'));
+      tl.fromTo(el, { x: (left ? -1 : 1) * (180 + (i % 4) * 40), y: 140 + (i % 3) * 40, rotation: r * 3, opacity: 0 }, { x: 0, y: 0, rotation: r, opacity: 1, duration: .2, ease: 'power2.out' }, i * .018)
+        .to(el, { x: () => (left ? -1 : 1) * vw() * .5, y: () => (topRow ? -1 : 1) * vh() * .45, scale: 2.4, rotation: r * 4, opacity: 0, duration: .24, ease: 'power2.in' }, .42 + (i % 4) * .015);
     });
-    tl.fromTo('.people__head > *', { y: 36, opacity: 0 }, { y: 0, opacity: 1, stagger: .09, duration: .9, ease: 'power3.out' }, 0)
-      .fromTo(grow, { y: 220, rotation: 14, opacity: 0 }, { y: 0, rotation: 3, opacity: 1, duration: 1.1, ease: 'back.out(1.3)' }, .75);
-    return () => gsap.set([pols, grow, '.people__head > *'], { clearProps: 'all' });
+    tl.fromTo(grow, { y: 220, rotation: 14, opacity: 0 }, { y: 0, rotation: 3, opacity: 1, duration: .18, ease: 'power2.out' }, .12)
+      .to('.people__head', { scale: .8, opacity: 0, duration: .15, ease: 'power2.in' }, .42)
+      .to(grow, { x: () => g().x, y: () => g().y, scale: () => g().s, rotation: 0, duration: .38, ease: 'power1.inOut' }, .44)
+      .to('.pol--grow figcaption', { opacity: 0, duration: .06 }, .5).to('.pol--grow img', { opacity: 0, duration: .15 }, .62).to({}, { duration: .18 }, .82);
+    return () => { doc.classList.remove('team-wash'); KH.white = false; gsap.set([pols, grow, '.people__head'], { clearProps: 'transform,opacity' }); };
   });
   mm.add('(max-width: 760px)', () => {
     gsap.from('.pols .pol', { y: 60, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.pols', start: 'top 90%' } });
@@ -866,7 +732,8 @@
     gsap.from('.persp__speech', { scale: .5, opacity: 0, rotation: -10, duration: 1.2, ease: 'back.out(1.8)', scrollTrigger: { trigger: '.persp', start: 'top 60%' } });
   }
   gsap.fromTo('.steps__line', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', ease: 'none', scrollTrigger: { trigger: '.steps-wrap', start: 'top 80%', end: 'top 40%', scrub: true } });
-  gsap.from('.persp__track > .pv:not([aria-hidden])', { y: 60, opacity: 0, stagger: .08, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.persp__track', start: 'top 85%' } });
+  gsap.from('.pvs > .pv', { y: 70, opacity: 0, rotation: i => (i - 1) * 3, stagger: .1, duration: 1.1, ease: 'expo.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.pvs', start: 'top 85%' } });
+  if (!reduced && $('.prep')) gsap.fromTo('.prep__a img', { yPercent: 104, rotation: 5 }, { yPercent: 0, rotation: 0, ease: 'power2.out', scrollTrigger: { trigger: '.prep', start: 'top 72%', end: 'top 12%', scrub: .5 } });
   if (!reduced) {
     const rt = gsap.timeline({ scrollTrigger: { trigger: '.rev', start: 'top 62%' } });
     rt.from('.rev__arch', { yPercent: 30, opacity: 0, duration: 1.1, ease: 'expo.out' })
@@ -875,7 +742,7 @@
       .from('.rev__badge', { scale: 0, rotation: -60, duration: .9, ease: 'back.out(2.2)' }, '<.4')
       .from('.rev__note', { opacity: 0, y: 20, rotation: -14, duration: .8, ease: 'back.out(2)' }, '<.2');
     gsap.to('.rev__badge', { rotation: 4, y: -8, duration: 3, yoyo: true, repeat: -1, ease: 'sine.inOut' });
-    gsap.from('.rev__track > :not([aria-hidden])', { x: 140, opacity: 0, stagger: .08, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.rev__track', start: 'top 88%' } });
+    gsap.from('.rev__track', { y: 70, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.rev__track', start: 'top 88%' } });
     gsap.from('.map', { y: 80, rotation: -8, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.rev__visit', start: 'top 80%' } });
     gsap.from('.map__pin', { y: -120, opacity: 0, duration: 1, ease: 'bounce.out', delay: .5, scrollTrigger: { trigger: '.rev__visit', start: 'top 80%' } });
   }
@@ -921,15 +788,6 @@
     } else draw(1);
   })();
 
-  /* ================= 12 · CONTACT: the paper tears open in the card and she pops up through it ================= */
-  (() => {
-    const rip = $('.crip'); if (!rip || !hasGsap || reduced) return;
-    gsap.timeline({ scrollTrigger: { trigger: rip, start: 'top 88%' } })
-      .fromTo('.crip__in', { scale: .2, rotation: -16, autoAlpha: 0 }, { scale: 1, rotation: 0, autoAlpha: 1, duration: 1, ease: 'back.out(1.4)' })
-      .fromTo('.crip .zoom__sun', { scale: 0 }, { scale: 1, duration: .7, ease: 'back.out(1.8)' }, .45)
-      .fromTo('.crip .fin__woman', { yPercent: 45 }, { yPercent: 0, duration: .9, ease: 'back.out(1.5)' }, .5);
-    gsap.to('.crip .fin__woman', { y: -6, rotation: 1.2, duration: 2.8, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 2 });
-  })();
 
   /* ================= the film in "What we believe" ================= */
   $$('[data-film]').forEach(f => {
