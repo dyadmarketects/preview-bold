@@ -427,3 +427,17 @@
   .sub--gum .land .say__a{right:50%;transform:translateX(40%);width:min(72vw,320px);height:min(72vw,320px)}
   .sub--gum .land__sun{right:50%;transform:translateX(42%)}
 }
+.sub--comfort .sh--photo .sh__h em{color:#FAC217}
+.sub--comfort .sh--photo .scrib{color:var(--red)}
+.sub--comfort .mshow .note{color:var(--red)}
+.more--fit .land .h2{font-size:clamp(2.4rem,5vw,5.2rem);max-width:7.4em}
+.more--fit .fit__row{z-index:4}
+.sub--comfort .sh--photo .btn--line{background:rgba(36,50,84,.35)}
+@media (min-width:861px){
+  .sub--comfort .sh__wash{background:linear-gradient(90deg,rgba(var(--wash),0) 38%,rgba(var(--wash),.16) 42%,rgba(var(--wash),.62) 47%,rgba(var(--wash),.92) 52%,rgba(var(--wash),.98) 60%,rgb(var(--wash)) 81%)}
+  .sub--comfort .sh--photo .note{left:50.5%;top:calc(var(--nav-h) + 5vh);flex-direction:row-reverse;transform:rotate(-4deg)}
+  .sub--comfort .sh--photo .note svg{transform:scaleX(-1);margin:0 2px -34px 0;order:0}
+}
+@media (max-width:860px){.sub--comfort .sh--photo .note{display:none}.more--fit .fit__row{position:relative}}
+.more--fit .land .say__a{bottom:-24%}
+@media (max-width:860px){.more--fit .land .say__a{bottom:-62px}}
