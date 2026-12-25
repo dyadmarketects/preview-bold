@@ -2017,7 +2017,7 @@ body{font-weight:400;letter-spacing:.002em}
 .mm>.mmx.open>.mm1,.mm>li.on>.mm1{color:var(--red-d)}
 .mmx__p{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .36s var(--ease),visibility 0s .36s}
 .mmx__p>ul{overflow:hidden;min-height:0}
-.mmx.open>.mmx__p{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .36s var(--ease)}
+.mmx.open>.mmx__p{grid-template-rows:1fr;visibility:inherit;transition:grid-template-rows .36s var(--ease)}
 .mm__in{padding-left:0}.mm__in>li:last-child{margin-bottom:14px}
 .mm__in>li{background:#EFF9F6}.mm__in>li:first-child{border-radius:14px 14px 0 0}.mm__in>li:last-child{border-radius:0 0 14px 14px}
 .mm__in>li+li{border-top:1px solid #fff}
