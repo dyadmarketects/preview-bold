@@ -10,7 +10,7 @@
   const isMob = () => window.innerWidth < 761;
   const clamp01 = v => Math.min(1, Math.max(0, v));
   const sm = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-  const KH = window.__KH = { bp: { p: 0, step: 0 }, pano: { p: 0 } };
+  const KH = window.__KH = { bp: { p: 0, step: 0, turn: 0, glow: 0 }, pano: { p: 0 } };
   if (reduced) doc.classList.add('rm');
 
   /* ---------------- smooth scroll ---------------- */
@@ -57,14 +57,16 @@
   window.addEventListener('resize', navTheme);
   navTheme();
 
-  const dd = $('[data-dd]'), ddBtn = $('.dd__btn', dd);
-  let ddTimer;
-  const setDD = (on) => { dd.classList.toggle('open', on); ddBtn.setAttribute('aria-expanded', on); };
-  let ddAt = 0; // a click right after hover opened it should not shut it again
-  ddBtn.addEventListener('click', e => { e.stopPropagation(); if (dd.classList.contains('open') && performance.now() - ddAt < 700) return; setDD(!dd.classList.contains('open')); });
-  dd.addEventListener('mouseenter', () => { if (window.matchMedia('(hover:hover)').matches) { clearTimeout(ddTimer); if (!dd.classList.contains('open')) ddAt = performance.now(); setDD(true); } });
-  dd.addEventListener('mouseleave', () => { if (window.matchMedia('(hover:hover)').matches) ddTimer = setTimeout(() => setDD(false), 220); });
-  document.addEventListener('click', e => { if (!dd.contains(e.target)) setDD(false); });
+  const dds = $$('[data-dd]').map(el => ({ el, btn: $('.dd__btn', el), at: 0, t: 0 }));
+  const ddSet = (d, on) => { d.el.classList.toggle('open', on); d.btn.setAttribute('aria-expanded', on); if (on) dds.forEach(o => o !== d && ddSet(o, false)); };
+  const setDD = on => dds.forEach(d => ddSet(d, on));
+  const hoverable = () => window.matchMedia('(hover:hover)').matches;
+  dds.forEach(d => { // a click right after hover opened it should not shut it again
+    d.btn.addEventListener('click', e => { e.stopPropagation(); if (d.el.classList.contains('open') && performance.now() - d.at < 700) return; ddSet(d, !d.el.classList.contains('open')); });
+    d.el.addEventListener('mouseenter', () => { if (hoverable()) { clearTimeout(d.t); if (!d.el.classList.contains('open')) d.at = performance.now(); ddSet(d, true); } });
+    d.el.addEventListener('mouseleave', () => { if (hoverable()) d.t = setTimeout(() => ddSet(d, false), 220); });
+  });
+  document.addEventListener('click', e => { dds.forEach(d => { if (!d.el.contains(e.target)) ddSet(d, false); }); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { setDD(false); setMenu(false); } });
 
   const burger = $('.burger'), mnav = $('#mnav');
@@ -183,7 +185,7 @@
   })($('.bp__disc'));
 
   /* ---------------- scene geometry (the belief landscape) ---------------- */
-  const stage = $('.believe .scene');
+  const stage = $('.scene__land');
   const svgF = $('.scene__svg--far'), svgN = $('.scene__svg--near');
   const walker = $('.walker--scene'), rocks = $('.scene__rocks'), stones = $('.scene__stones'), mountain = $('.scene__mountain');
   const G = { W: 0, H: 0, P: null };
@@ -343,23 +345,27 @@
 
   // the tear reveal is the only part tied to the scroll; once the scene is open it plays on its own,
   // and the pin is short so a visitor who keeps scrolling simply moves on to the next section
-  const portalLen = () => Math.round(vh() * (isMob() ? 1.15 : 1.35) * 1.36);
+  const portalLen = () => Math.round(vh() * (isMob() ? .8 : .95));
   const pdoves = $$('.flock--portal .dove');
   // two extra doves for the calm glide across the sky (the five above burst out of the hole)
   const glideDoves = [0, 1].map(() => { const d = pdoves[1].cloneNode(true); $('.flock--scene').appendChild(d); return d; });
 
-  const sceneTl = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } });
+  const sceneTl = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } });   // the words, the film and the buttons
+  const landTl = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } });    // the walk across the hills
   const wk = { p: 0 };
   sceneTl
-    .fromTo('.scene__text', { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .9 }, 0)
+    .fromTo('.scene__text > .eyebrow, .scene__text > .belief', { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .9 }, 0)
     .fromTo(words, { opacity: .28 }, { opacity: 1, duration: .25, stagger: reduced ? 0 : 1.3 / Math.max(1, words.length), ease: 'power1.out' }, .3)
-    .fromTo(['.scene__rocks', '.scene__stones'], { autoAlpha: 0, yPercent: 12 }, { autoAlpha: 1, yPercent: 0, duration: .8, stagger: .12 }, .5)
-    .fromTo('.pillars', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: .9 }, .8)
-    .fromTo('.walker--scene', { autoAlpha: 0 }, { autoAlpha: 1, duration: .4 }, .5)
-    .fromTo(wk, { p: 0 }, { p: 1, duration: reduced ? .01 : 4.3, ease: 'none', onUpdate: () => placeWalker(wk.p) }, .5)
-    .fromTo('.scene__svg--far', { x: 0 }, { x: -30, duration: 4.3, ease: 'none' }, .5)
+    .fromTo('.film', { y: 90, rotation: -2.5, scale: .94, autoAlpha: 0 }, { y: 0, rotation: 0, scale: 1, autoAlpha: 1, duration: 1.1, ease: 'back.out(1.3)' }, .35)
+    .fromTo('.scene__ctas', { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .8 }, .8)
     .fromTo('.cloud--a', { x: 0 }, { x: 120, duration: 16, ease: 'none' }, 0)
     .fromTo('.cloud--b', { x: 0 }, { x: -80, duration: 16, ease: 'none' }, 0);
+  landTl
+    .fromTo(['.scene__rocks', '.scene__stones'], { autoAlpha: 0, yPercent: 12 }, { autoAlpha: 1, yPercent: 0, duration: .8, stagger: .12 }, 0)
+    .fromTo('.pillars', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: .9 }, .3)
+    .fromTo('.walker--scene', { autoAlpha: 0 }, { autoAlpha: 1, duration: .4 }, 0)
+    .fromTo(wk, { p: 0 }, { p: 1, duration: reduced ? .01 : 4.3, ease: 'none', onUpdate: () => placeWalker(wk.p) }, 0)
+    .fromTo('.scene__svg--far', { x: 0 }, { x: -30, duration: 4.3, ease: 'none' }, 0);
   if (!reduced) {
     doveFlight(sceneTl, glideDoves[0], 1.2, 9, { x: fx(-.08), y: fy(.2), s: .5 }, { x: fx(1.1), y: fy(.12), s: .62, ease: 'none' }, [.08, .08]);
     doveFlight(sceneTl, glideDoves[1], 2.4, 8.5, { x: fx(-.1), y: fy(.27), s: .38 }, { x: fx(1.08), y: fy(.17), s: .46, ease: 'none' }, [.08, .08]);
@@ -375,7 +381,8 @@
     .fromTo('.welc .welc__sun', { scale: 0 }, { scale: 1, duration: .9, ease: 'back.out(1.6)' }, .7)
     .fromTo('.welc .welc__store', { y: 160, scale: .6, rotation: -7, autoAlpha: 0 }, { y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: 1.1, ease: 'back.out(1.5)' }, .85);
   if (reduced) welTl.progress(1);
-  let sceneOn = false;
+  let sceneOn = false, dvOn = false;
+  const dvTl = gsap.timeline({ paused: true });
   const welcEl = $('.welc'); if (welcEl) welcEl.style.visibility = 'hidden';
   const ptl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
     trigger: '.portal', start: 'top top', end: () => '+=' + portalLen(), pin: true, scrub: .6, invalidateOnRefresh: true,
@@ -412,12 +419,14 @@
     // the red welcome is shown only from the moment the mouth starts to fade (judged by what's on screen)
     if (welcEl) welcEl.style.visibility = ptl.time() > .19 ? '' : 'hidden';
     if (refreshing || reduced) return;
-    const v = ptl.progress();
-    if (v > .62 && !sceneOn) { sceneOn = true; welTl.timeScale(1); welTl.progress() > 0 ? welTl.play() : welTl.restart(); }
+    const v = ptl.time();
+    // the doves burst out once, on their own clock, however slowly or quickly the page is scrolled
+    if (v > .17 && !dvOn) { dvOn = true; dvTl.restart(); } else if (v < .08 && dvOn) { dvOn = false; dvTl.pause(0); }
+    if (v > .33 && !sceneOn) { sceneOn = true; welTl.timeScale(1); welTl.progress() > 0 ? welTl.play() : welTl.restart(); }
     // scrolling back toward the hero: the team ducks back into its tear before the paper returns, so the mouth
     // never fades in over the team photo (that cross-fade was the flicker); a hard reset backs it up on a fast flick
-    else if (v < .58 && sceneOn) { sceneOn = false; welTl.timeScale(2.6).reverse(); }
-    if (v < .45 && !sceneOn && welTl.progress() > 0) welTl.pause(0);
+    else if (v < .315 && sceneOn) { sceneOn = false; welTl.timeScale(2.6).reverse(); }
+    if (v < .27 && !sceneOn && welTl.progress() > 0) welTl.pause(0);
   });
   welTl.pause(0);
   // (old 0..0.4 reveal timing kept as is, so the tear feels identical)
@@ -428,21 +437,22 @@
      .to('.portal__grain', { autoAlpha: 0, duration: .12 }, .2)
      .set(zoom, { autoAlpha: 0 }, .36)
      .fromTo('.inside', { scale: 1.35 }, { scale: 1, duration: .34, ease: 'power2.out' }, .06)
-     .to({}, { duration: .2 }, .4);   // hold on the red welcome for a moment before the pin lets go
+     .to({}, { duration: .01 }, .4);   // the pin lets go as soon as the paper has opened
 
   // doves burst out of the hole toward the camera as the tear opens
   if (!reduced) {
     const cx = fx(.5), cy = fy(.5);
     const out = [[-.62, -.42, 2.6], [-.3, -.62, 2.1], [.12, -.66, 2.4], [.66, -.36, 2.8], [.58, .1, 2.2]];
-    pdoves.forEach((d, i) => doveFlight(ptl, d, .17 + i * .012, .2, { x: cx, y: cy, s: .12 }, { x: fx(.5 + out[i][0]), y: fy(.5 + out[i][1]), s: out[i][2], ease: 'power2.in' }, [.2, .3]));
+    pdoves.forEach((d, i) => doveFlight(dvTl, d, i * .1, 1.5, { x: cx, y: cy, s: .12 }, { x: fx(.5 + out[i][0]), y: fy(.5 + out[i][1]), s: out[i][2], ease: 'power2.in' }, [.2, .3]));
   }
 
   /* ================= 1c · BELIEF landscape: layers rise as it arrives, then it plays on its own ================= */
-  gsap.timeline({ scrollTrigger: { trigger: '.believe', start: 'top bottom', end: 'top 15%', scrub: .6 } })
+  gsap.timeline({ scrollTrigger: { trigger: '.scene__land', start: '35% bottom', end: '75% bottom', scrub: .6 } })
     .fromTo('.believe .lyr--ridge', { y: 60 }, { y: 0, ease: 'power2.out' }, 0)
     .fromTo('.believe .lyr--mesa', { y: 110 }, { y: 0, ease: 'power2.out' }, 0)
     .fromTo('.believe .lyr--hill', { y: 170 }, { y: 0, ease: 'power2.out' }, 0);
   ScrollTrigger.create({ trigger: '.believe', start: 'top 55%', onEnter: () => sceneTl.restart(), onLeaveBack: () => sceneTl.pause(0) });
+  ScrollTrigger.create({ trigger: '.scene__land', start: '58% bottom', onEnter: () => landTl.restart(), onLeaveBack: () => landTl.pause(0) });
 
   // phones: the rest of the welcome copy + storefront, just below the tear
   if ($('.welx')) gsap.timeline({ scrollTrigger: { trigger: '.welx', start: 'top 85%', toggleActions: 'play none none none' }, defaults: { ease: 'power3.out' } })
@@ -452,10 +462,10 @@
 
   // "Scroll to tear in" lands just after the tear has opened onto the welcome
   const hs = $('.hero__scroll');
-  if (hs) hs.addEventListener('click', e => { e.preventDefault(); const st = ptl.scrollTrigger; const y = st.start + (st.end - st.start) * .66; if (lenis) lenis.scrollTo(y, { duration: 1.8 }); else window.scrollTo({ top: y, behavior: 'smooth' }); });
+  if (hs) hs.addEventListener('click', e => { e.preventDefault(); const st = ptl.scrollTrigger; const y = st.start + (st.end - st.start) * 1; if (lenis) lenis.scrollTo(y, { duration: 1.8 }); else window.scrollTo({ top: y, behavior: 'smooth' }); });
 
   // the dock slides in once the tear has opened, and tucks away at the contact form
-  if (dock) ScrollTrigger.create({ start: () => { const st = ptl.scrollTrigger; return st.start + (st.end - st.start) * .6; }, endTrigger: '#contact', end: 'top 60%',
+  if (dock) ScrollTrigger.create({ start: () => { const st = ptl.scrollTrigger; return st.start + (st.end - st.start) * .9; }, endTrigger: '#contact', end: 'top 60%',
     onToggle: s => { dock.classList.toggle('show', s.isActive); if (!s.isActive) { dock.classList.remove('on'); $('.dock-t', dock).setAttribute('aria-expanded', false); } } });
 
   /* ================= 2 · WHAT WE DO: a turning wheel of cards. Scroll-in: big + fast, then it shrinks and settles.
@@ -633,34 +643,52 @@
   }
 
   /* ================= 4 · BLUEPRINT ================= */
-  const bpLen = () => Math.round(vh() * (isMob() ? 2.1 : 2.6));
-  const center = $('.bp__center'), pcs = $$('.bp__pc'), bits = $$('.bp__bit');
-  const toC = (el) => ({ x: () => center.clientWidth / 2 - (el.offsetLeft + el.offsetWidth / 2), y: () => center.clientHeight / 2 - (el.offsetTop + el.offsetHeight / 2) });
-  const rushDir = [[-1, .7], [1, -.8], [1, .9]];
-  const bptl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
-    trigger: '.bp', start: 'top top', end: () => '+=' + bpLen(), pin: true, scrub: .6, invalidateOnRefresh: true,
-    onUpdate: self => { KH.bp.p = self.progress; setStep(Math.min(2, Math.floor(self.progress * 3 * 0.999))); }
-  } });
-  bptl.fromTo('.bp__disc', { scale: .55, rotation: -30 }, { scale: 1, rotation: 0, duration: .5, ease: 'back.out(1.4)' }, 0)
-      .fromTo('.bp__disc', { rotation: 0 }, { rotation: 40, duration: 2.5, immediateRender: false }, .5)
-      .fromTo('.bp__ring', { scale: .7, rotation: 0 }, { scale: 1.05, rotation: -60, duration: 3 }, 0)
-      .fromTo('.bp__cloud--a', { x: 0 }, { x: () => vw() * .12, duration: 3 }, 0)
-      .fromTo('.bp__cloud--b', { x: 0 }, { x: () => -vw() * .1, duration: 3 }, 0);
-  pcs.forEach((pc, i) => {
-    const c = toC(pc), rot = [-7, 6, -4][i];
-    bptl.fromTo(pc, { x: c.x, y: c.y, scale: .15, rotation: rot * 4, opacity: 0 }, { x: 0, y: 0, scale: 1, rotation: rot, opacity: 1, duration: .42, ease: 'power2.out' }, i + .06);
-    if (i < 2) bptl.to(pc, { x: () => rushDir[i][0] * vw() * .45, y: () => rushDir[i][1] * vh() * .5, scale: 3.2, rotation: rot * 3, opacity: 0, duration: .32, ease: 'power2.in' }, i + .8);
-  });
-  bits.forEach((b, i) => {
-    bptl.fromTo(b, { scale: .2, opacity: 0, y: 40 }, { scale: 1, opacity: 1, y: 0, duration: .35, ease: 'back.out(1.6)' }, i + .2);
-    if (i < 2) bptl.to(b, { scale: 2.6, opacity: 0, x: () => -vw() * .3, y: () => -vh() * .25, duration: .3, ease: 'power2.in' }, i + .76);
-  });
-  bptl.to({}, { duration: .05 }, 2.95);
-  $$('.bp__steps button').forEach(b => b.addEventListener('click', () => {
-    const st = bptl.scrollTrigger, i = +b.dataset.step;
-    const y = st.start + (st.end - st.start) * ((i + 0.55) / 3);
-    if (lenis) lenis.scrollTo(y, { duration: 1.2 }); else window.scrollTo(0, y);
-  }));
+  /* The section never holds the scroll. When it arrives the light winds round the tooth and the collage pops up by itself;
+     choosing a step washes the whole section in that step's colour, spins the tooth and draws a new ribbon of light. */
+  const bpEl = $('.bp'), center = $('.bp__center'), pcs = $$('.bp__pc'), bits = $$('.bp__bit:not(.bp__bit2)'), bits2 = $$('.bp__bit2'), wash = $('.bp__wash');
+  const BPC = ['#243254', '#0E6F78', '#C9252D'], rushDir = [[-1, .7], [1, -.8], [1, .9]], pcRot = [-7, 6, -4];
+  const toC = el => ({ x: center.clientWidth / 2 - (el.offsetLeft + el.offsetWidth / 2), y: center.clientHeight / 2 - (el.offsetTop + el.offsetHeight / 2) });
+  let bpOn = false, bpTurn = 0, washing = null;
+  const bpShow = (i, wait = 0) => {
+    const set = [bits[i], bits2[i]], c = toC(pcs[i]), q = reduced ? .01 : 1; gsap.killTweensOf([pcs[i], ...set]);
+    gsap.fromTo(pcs[i], { x: c.x, y: c.y, scale: .15, rotation: pcRot[i] * 4, opacity: 0 }, { x: 0, y: 0, scale: 1, rotation: pcRot[i], opacity: 1, duration: 1.05 * q, delay: (.25 + wait) * q, ease: 'back.out(1.25)' });
+    set.forEach((b, k) => { const d = toC(b); gsap.fromTo(b, { x: d.x * .7, y: d.y * .7, scale: .2, rotation: k ? 20 : -20, opacity: 0 }, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, duration: .95 * q, delay: (.5 + k * .28 + wait) * q, ease: 'back.out(1.5)' }); });
+  };
+  const bpHide = (i, fast) => {
+    const all = [pcs[i], bits[i], bits2[i]]; gsap.killTweensOf(all); if (fast || reduced) return gsap.set(all, { opacity: 0 });
+    gsap.to(pcs[i], { x: rushDir[i][0] * vw() * .16, y: rushDir[i][1] * vh() * .3, scale: 1.7, rotation: pcRot[i] * 4, opacity: 0, duration: .5, ease: 'power2.in' });
+    gsap.to([bits[i], bits2[i]], { scale: 1.5, y: -vh() * .16, opacity: 0, duration: .42, stagger: .05, ease: 'power2.in' });
+  };
+  const ribbon = again => {   // unwind the old light, change its colour, wind the new one on
+    gsap.killTweensOf(KH.bp, 'p'); if (reduced) { KH.bp.glow = bpCur; KH.bp.p = 1; return; }
+    if (again) gsap.to(KH.bp, { p: 0, duration: .42, ease: 'power2.in', onComplete: () => { KH.bp.glow = bpCur; } }); else { KH.bp.p = 0; KH.bp.glow = bpCur; }
+    gsap.to(KH.bp, { p: 1, duration: 2.9, delay: again ? .5 : .25, ease: 'power1.inOut', overwrite: false });
+  };
+  function goStep(i) {
+    const old = bpCur; setStep(i); bpEl.dataset.s = i;
+    if (!bpOn) { bpEl.dataset.bg = i; return; }
+    if (old !== i) {
+      bpHide(old);
+      const t = $('.bp__tooth').getBoundingClientRect(), b = $('.bp__sky').getBoundingClientRect(), x = t.left + t.width / 2 - b.left, y = t.top + t.height / 2 - b.top, R = Math.hypot(Math.max(x, b.width - x), Math.max(y, b.height - y)) + 20;
+      if (washing) { gsap.killTweensOf(washing); bpEl.dataset.bg = old; } wash.style.background = BPC[i];
+      const o = washing = { r: 0 };
+      { const r = bpEl.getBoundingClientRect(); if (r.top <= 40 && r.bottom > 40) { navBg = BPC[i]; nav.style.setProperty('--navbg', BPC[i]); } }
+      gsap.set(wash, { autoAlpha: 1, clipPath: `circle(0px at ${x}px ${y}px)` });
+      gsap.to(o, { r: R, duration: reduced ? .01 : .95, ease: 'power2.inOut', onUpdate: () => { wash.style.clipPath = `circle(${o.r.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`; }, onComplete: () => { washing = null; bpEl.dataset.bg = i; requestAnimationFrame(() => { gsap.set(wash, { autoAlpha: 0 }); navTheme(); }); } });
+      gsap.fromTo('.bp__disc', { scale: .82 }, { scale: 1, duration: 1.1, ease: 'elastic.out(1,.6)' });
+    } else bpHide(i, true);
+    if (!reduced) { bpTurn += Math.PI * 2 * (i < old ? -1 : 1); gsap.to(KH.bp, { turn: bpTurn, duration: 1.9, ease: 'power2.inOut', overwrite: 'auto' }); }
+    bpShow(i, .1); ribbon(true);
+  }
+  $$('.bp__steps button').forEach(b => b.addEventListener('click', () => goStep(+b.dataset.step)));
+  ScrollTrigger.create({ trigger: '.bp', start: 'top 38%', end: 'bottom top',
+    onEnter: () => { bpOn = true; gsap.fromTo('.bp__disc', { scale: .55 }, { scale: 1, duration: reduced ? .01 : 1.2, ease: 'back.out(1.5)' }); bpShow(bpCur, .2); ribbon(false); },
+    onLeaveBack: () => { bpOn = false; gsap.killTweensOf(KH.bp); KH.bp.p = 0; bpHide(bpCur, true); } });
+  if (!reduced) {
+    const idle = { scrollTrigger: { trigger: '.bp', start: 'top bottom', end: 'bottom top', toggleActions: 'play pause resume pause' }, repeat: -1, ease: 'none' };
+    gsap.to('.bp__disc', { rotation: 360, duration: 80, ...idle }); gsap.to('.bp__ring', { rotation: -360, duration: 110, ...idle, scrollTrigger: { ...idle.scrollTrigger } });
+    gsap.to('.bp__cloud--a', { x: () => vw() * .12, duration: 14, yoyo: true, repeat: -1, ease: 'sine.inOut' }); gsap.to('.bp__cloud--b', { x: () => -vw() * .1, duration: 17, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+  }
   if (!reduced) gsap.to('.bp__spark', { rotation: 90, scale: .7, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
 
   /* ---- still-image twin of the travelling 3D tooth, for browsers where the 3D view can't run (or before it loads) ---- */
@@ -698,7 +726,7 @@
       if (live) { waitT = 0; document.documentElement.classList.remove('no3d'); }
       else if (near && (waitT += dt) > 2.5) document.documentElement.classList.add('no3d');
       if (!reduced) acc += dt * (shown ? .4 : .22);
-      if (!live && hostSpin) setFrame(hostSpin, acc + ((window.__KH && __KH.bp.p) || 0) * Math.PI * 1.6);
+      if (!live && hostSpin) setFrame(hostSpin, acc + ((window.__KH && __KH.bp.turn) || 0));
       if (live) return hide();
       const H = innerHeight, cr = care.getBoundingClientRect(), br = bp.getBoundingClientRect();
       const bpLive = br.top <= 1 && br.bottom > 0;
@@ -815,25 +843,18 @@
     .fromTo('.dr .sticker', { scale: 0, rotation: -40 }, { scale: 1, rotation: -8, duration: .3, ease: 'back.out(2.4)' }, .62);
   if (!reduced) gsap.to('.sticker', { rotation: 4, duration: 2.4, yoyo: true, repeat: -1, ease: 'sine.inOut' });
 
-  /* ================= 7 · PEOPLE: polaroids settle, then one grows into the next scene ================= */
-  const pols = $$('.pols .pol'), grow = $('.pol--grow'), people = $('.people'), ppl = $('.people__pin');
+  /* ================= 7 · TEAM: the polaroids fly in and settle by themselves ================= */
+  const pols = $$('.pols .pol'), grow = $('.pol--grow'), people = $('.people');
   mm.add('(min-width: 761px)', () => {
-    const g = () => { const s = Math.max(ppl.clientWidth / grow.offsetWidth, ppl.clientHeight / grow.offsetHeight) * 1.14; return { x: ppl.clientWidth / 2 - (grow.offsetLeft + grow.offsetWidth / 2), y: ppl.clientHeight / 2 - (grow.offsetTop + grow.offsetHeight / 2), s }; };
-    const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: people, start: 'top top', end: () => '+=' + Math.round(vh() * 2.2), pin: true, scrub: .6, invalidateOnRefresh: true } });
+    if (reduced) return;
+    const tl = gsap.timeline({ scrollTrigger: { trigger: people, start: 'top 58%', toggleActions: 'play none none none' } });
     pols.forEach((el, i) => {
-      const left = parseFloat(el.style.getPropertyValue('--x')) < 50, topRow = parseFloat(el.style.getPropertyValue('--y')) < 30;
-      const r = parseFloat(el.style.getPropertyValue('--r'));
-      tl.fromTo(el, { x: (left ? -1 : 1) * (180 + (i % 4) * 40), y: 140 + (i % 3) * 40, rotation: r * 3, opacity: 0 }, { x: 0, y: 0, rotation: r, opacity: 1, duration: .24, ease: 'power2.out' }, i * .018);
-      tl.to(el, { x: () => (left ? -1 : 1) * vw() * .5, y: () => (topRow ? -1 : 1) * vh() * .45, scale: 2.4, rotation: r * 4, opacity: 0, duration: .26, ease: 'power2.in' }, .56 + (i % 4) * .015);
+      const left = parseFloat(el.style.getPropertyValue('--x')) < 50, r = parseFloat(el.style.getPropertyValue('--r'));
+      tl.fromTo(el, { x: (left ? -1 : 1) * 260, y: 120 + (i % 2) * 60, rotation: r * 4, opacity: 0 }, { x: 0, y: 0, rotation: r, opacity: 1, duration: 1.15, ease: 'back.out(1.25)' }, .1 + i * .13);
     });
-    tl.fromTo('.people__head > *', { y: 36, opacity: 0 }, { y: 0, opacity: 1, stagger: .03, duration: .14, ease: 'power2.out' }, .04)
-      .fromTo(grow, { y: 220, rotation: 14, opacity: 0 }, { y: 0, rotation: 3, opacity: 1, duration: .2, ease: 'power2.out' }, .2)
-      .to('.people__head', { scale: .8, opacity: 0, duration: .16, ease: 'power2.in' }, .56)
-      .to(grow, { x: () => g().x, y: () => g().y, scale: () => g().s, rotation: 0, duration: .4, ease: 'power1.inOut' }, .56)
-      .to('.pol--grow figcaption', { opacity: 0, duration: .06 }, .62)
-      .to('.pol--grow img', { opacity: 0, duration: .14 }, .7)
-      .to({}, { duration: .04 }, .96);
-    return () => gsap.set([pols, grow, '.people__head'], { clearProps: 'all' });
+    tl.fromTo('.people__head > *', { y: 36, opacity: 0 }, { y: 0, opacity: 1, stagger: .09, duration: .9, ease: 'power3.out' }, 0)
+      .fromTo(grow, { y: 220, rotation: 14, opacity: 0 }, { y: 0, rotation: 3, opacity: 1, duration: 1.1, ease: 'back.out(1.3)' }, .75);
+    return () => gsap.set([pols, grow, '.people__head > *'], { clearProps: 'all' });
   });
   mm.add('(max-width: 760px)', () => {
     gsap.from('.pols .pol', { y: 60, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.pols', start: 'top 90%' } });
@@ -869,17 +890,13 @@
       const W = svg.clientWidth, H = box.clientHeight; if (!W || !H) return;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       const nw = note.offsetWidth, nh = note.offsetHeight, mob = isMob();
-      const cx = W / 2 - nw * .02, cy = H / 2 - nh * .04;          // heart centre: on the note card
-      const sx = nw * (mob ? .042 : .04), sy = sx * .92;
-      const P = [];
-      for (let i = 0; i <= 80; i++) {
-        const t = Math.PI + i / 80 * Math.PI * 2, hx = 16 * Math.pow(Math.sin(t), 3), hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-        P.push([cx + hx * sx, cy - hy * sy]);
-      }
-      const [tx, ty] = P[0];
-      let d = `M${-40} ${(H * .96).toFixed(0)} C${(W * .18).toFixed(0)} ${(H * 1.02).toFixed(0)} ${(tx - W * .16).toFixed(0)} ${(ty + H * .14).toFixed(0)} ${(tx - 24).toFixed(0)} ${(ty + 16).toFixed(0)} S${tx.toFixed(1)} ${(ty + 2).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)} `;
-      d += P.slice(1).map(p => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
-      d += ` C${(tx + 20).toFixed(0)} ${(ty + 24).toFixed(0)} ${(tx + W * .14).toFixed(0)} ${(ty + H * .06).toFixed(0)} ${(tx + W * .24).toFixed(0)} ${(H * .38).toFixed(0)} S${(W * .86).toFixed(0)} ${(H * .02).toFixed(0)} ${W + 40} ${(H * .1).toFixed(0)}`;
+      const cx = W / 2 - nw * .02, cy = H / 2 - nh * .1, k = nw * (mob ? .66 : .64);   // heart centre (on the note card) and half its width
+      // a ribbon: in from the left, up the right side, round both lobes, down the left side, over itself at the point and away to the right
+      const X = [0, .98], q = (x, y) => `${(cx + x * k).toFixed(1)} ${(cy + y * k).toFixed(1)}`, L = -40, far = (W + 60 - cx) / k, near = (cx + 40) / k;
+      const d = `M${L} ${(cy + 1.62 * k).toFixed(1)} C${q(-near * .5, 1.6)} ${q(-.62, 1.52)} ${q(...X)} `
+        + `C${q(.46, .58)} ${q(1.02, .2)} ${q(1.02, -.3)} C${q(1.02, -.64)} ${q(.8, -.86)} ${q(.52, -.86)} C${q(.27, -.86)} ${q(.07, -.7)} ${q(0, -.42)} `
+        + `C${q(-.07, -.7)} ${q(-.27, -.86)} ${q(-.52, -.86)} C${q(-.8, -.86)} ${q(-1.02, -.64)} ${q(-1.02, -.3)} C${q(-1.02, .2)} ${q(-.46, .58)} ${q(...X)} `
+        + `C${q(.62, 1.52)} ${q(Math.min(far * .42, 2.6), 1.56)} ${q(far * .62, 1.1)} S${q(far * .92, .1)} ${q(far, -.5)}`;
       paths.forEach(p => p.setAttribute('d', d));
       len = ref.getTotalLength();
       draw(cur);
@@ -914,6 +931,14 @@
     gsap.to('.crip .fin__woman', { y: -6, rotation: 1.2, duration: 2.8, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 2 });
   })();
 
+  /* ================= the film in "What we believe" ================= */
+  $$('[data-film]').forEach(f => {
+    const v = $('video', f), b = $('.film__play', f), cta = $('.scene__ctas .btn--accent');
+    b.addEventListener('click', () => { f.classList.add('is-on'); v.controls = true; const r = v.play(); if (r && r.catch) r.catch(() => {}); v.focus({ preventScroll: true }); });
+    v.addEventListener('ended', () => { if (cta) { cta.classList.remove('nudge'); void cta.offsetWidth; cta.classList.add('nudge'); } });
+    new IntersectionObserver(e => { if (!e[0].isIntersecting && !v.paused && document.pictureInPictureElement !== v) v.pause(); }, { threshold: .15 }).observe(f);   // scrolled away: stop talking
+  });
+
   // sections moved around: refresh the pins in page order, not in the order they were created
   if (hasGsap) { ScrollTrigger.sort(); ScrollTrigger.refresh(); }
 
@@ -928,11 +953,4 @@
     if (hasGsap) ScrollTrigger.refresh();
     go(); setTimeout(go, 500); setTimeout(go, 1200);
   }, 250));
-})();
-
-/* while the Blueprint section is still scrolling in, let the travelling tooth pass between its torn edge and its words */
-(() => {
-  const bp = document.querySelector('.bp'); if (!bp) return;
-  const on = () => { const p = bp.parentElement, a = p && p.classList.contains('pin-spacer') ? p : bp; bp.classList.toggle('bp--in', a !== bp && a.getBoundingClientRect().top > 1); };
-  addEventListener('scroll', on, { passive: true }); addEventListener('resize', on); addEventListener('load', () => setTimeout(on, 300)); on();
 })();

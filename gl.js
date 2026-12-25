@@ -4,7 +4,7 @@ import * as THREE from './vendor/three-bundle.js';
 // browsers in a locked-down security mode (Edge) have no WebAssembly: use the plain JavaScript decoder there
 const MD = THREE.MeshoptDecoder.supported ? THREE.MeshoptDecoder : (await import('./vendor/meshopt-plain.js')).MeshoptDecoder;
 
-const KH = window.__KH || (window.__KH = { bp: { p: 0, step: 0 }, pano: { p: 0 } });
+const KH = window.__KH || (window.__KH = { bp: { p: 0, step: 0, turn: 0, glow: 0 }, pano: { p: 0 } });
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMob = () => innerWidth < 761;
 const hosts = [...document.querySelectorAll('[data-gl]')];
@@ -107,10 +107,11 @@ function init() {
     head.visible = halo.visible = f > .005 && f < .995;
   };
   // bold look: white floss core with a red glow and a thin red under-strand (reads on the yellow Blueprint)
-  const setSwirlColor = () => { glowMat.color.set('#EF4748'); faintMat.color.set('#D93638'); halo.material.color.set('#FF6B5E'); };
-  setSwirlColor();
+  const GLOW = [['#EF4748', '#FF6B5E', '#FF6B5E'], ['#FAC217', '#FAC217', '#FFE08A'], ['#9AF0D3', '#9AF0D3', '#D6FFF1']];   // one per Blueprint step
+  const setSwirlColor = i => { const g = GLOW[i] || GLOW[0]; glowMat.color.set(g[0]); faintMat.color.set(g[1]); halo.material.color.set(g[2]); };
+  setSwirlColor(0);
 
-  R = { renderer, canvas, scene, camera, groups, swirl, setSwirl, swF: 0, host: null, w: 0, h: 0 };
+  R = { renderer, canvas, scene, camera, groups, swirl, setSwirl, setSwirlColor, glow: 0, swF: 0, host: null, w: 0, h: 0 };
 }
 
 const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { init(); } }, { rootMargin: '120% 120% 120% 120%' });
@@ -120,7 +121,7 @@ const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
 addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = -(e.clientY / innerHeight * 2 - 1); }, { passive: true });
 
 const st = { rx: .12, rz: 0, s: 1 };
-const TILT = [[.12, 0, 1], [.42, .16, 1.02], [-.1, -.12, 1.12]];
+const TILT = [[.12, 0, 1], [.42, .16, 1.02], [-.1, -.12, 1.03]];
 const t0 = performance.now();
 let last = t0;
 
@@ -191,7 +192,7 @@ function frame() {
 
   if (which === 'tooth') {
     const inBp = mode === 'host';
-    const step = inBp ? (KH.bp.step || 0) : 0, p = inBp ? (KH.bp.p || 0) : 0, kk = Math.min(1, dt * 3);
+    const step = inBp ? (KH.bp.step || 0) : 0, p = KH.bp.p || 0, turn = KH.bp.turn || 0, kk = Math.min(1, dt * 3);
     const goal = TILT[step];
     // while floating in the background: a softer tilt, slower bob; blends into the Blueprint pose as it arrives
     const float = inBp ? 0 : 1 - k;
@@ -199,12 +200,12 @@ function frame() {
     tooth.scale.setScalar(viewH * .5 * st.s);
     tooth.position.set(mouse.sx * .1 * (1 - float), Math.sin(t * (1.1 - .5 * float)) * (.06 + .08 * float) + .02, 0);
     R.spin = (R.spin || 0) + dt * lerp(.25, .55, float);
-    tooth.rotation.set(st.rx - mouse.sy * .18 * (1 - float), (RM ? 0 : R.spin) + p * Math.PI * 1.6 + mouse.sx * .35 * (1 - float), st.rz + Math.sin(t * .7) * (.04 + .05 * float));
-    R.swF += (Math.min(1, p * 1.12) - R.swF) * Math.min(1, dt * 6);
-    if (!inBp) R.swF = Math.min(R.swF, 0);
+    tooth.rotation.set(st.rx - mouse.sy * .18 * (1 - float), (RM ? 0 : R.spin) + turn + mouse.sx * .35 * (1 - float), st.rz + Math.sin(t * .7) * (.04 + .05 * float));
+    R.swF += (Math.min(1, p * 1.12) - R.swF) * Math.min(1, dt * 9);
+    if (R.glow !== (KH.bp.glow || 0)) { R.glow = KH.bp.glow || 0; R.setSwirlColor(R.glow); }
     R.setSwirl(RM ? Math.min(1, p * 1.12) : R.swF);
-    R.swirl.position.copy(tooth.position); R.swirl.scale.copy(tooth.scale);
-    R.swirl.rotation.set(.32 - mouse.sy * .12, (RM ? 0 : -t * .35) - p * Math.PI * 2.2, -.2);
+    R.swirl.position.copy(tooth.position); R.swirl.scale.copy(tooth.scale).multiplyScalar(.9);
+    R.swirl.rotation.set(.32 - mouse.sy * .12, (RM ? 0 : -t * .35) - turn * .8, -.2);
   } else {
     const p = KH.pano.p || 0;
     implant.scale.setScalar(viewH * .7);

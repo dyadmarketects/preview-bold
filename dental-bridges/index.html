@@ -15,8 +15,8 @@
 <link rel="preload" href="../fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/crown.glb?v=6" as="fetch" crossorigin>
 <link rel="modulepreload" href="../vendor/three-bundle.js">
-<link rel="stylesheet" href="../style.css?v=20261224i">
-<link rel="stylesheet" href="../sub.css?v=20261224z">
+<link rel="stylesheet" href="../style.css?v=20261225c">
+<link rel="stylesheet" href="../sub.css?v=20261225c">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Dentist", "@id": "https://kylehenrydental.com/#practice", "name": "Kyle Henry Dental & Wellness", "url": "https://kylehenrydental.com/", "telephone": "+1-505-268-2741", "image": "https://kylehenrydental.com/img/share.jpg", "address": {"@type": "PostalAddress", "streetAddress": "1109 Cardenas Dr NE", "addressLocality": "Albuquerque", "addressRegion": "NM", "postalCode": "87110", "addressCountry": "US"}}, {"@type": "WebPage", "@id": "https://kylehenrydental.com/dental-bridges/#page", "url": "https://kylehenrydental.com/dental-bridges/", "name": "Dental Bridges in Albuquerque | Kyle Henry Dental", "description": "Dental bridges in Albuquerque replace one or more missing teeth and keep neighbors from shifting. See how long a bridge lasts and how many visits it takes.", "about": {"@id": "https://kylehenrydental.com/#practice"}, "inLanguage": "en-US"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://kylehenrydental.com/"}, {"@type": "ListItem", "position": 2, "name": "Restorative dentistry", "item": "https://kylehenrydental.com/restorative-dentistry/"}, {"@type": "ListItem", "position": 3, "name": "Dental bridges", "item": "https://kylehenrydental.com/dental-bridges/"}]}]}</script>
 </head>
@@ -60,7 +60,15 @@
           </div>
         </div>
       </div>
-      <a class="nav__link" href="../dr-kyle-henry/">Who we are</a>
+      <div class="dd dd--who" data-dd>
+        <button class="nav__link dd__btn" aria-expanded="false" aria-controls="dd-who">Who we are <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="dd__panel" id="dd-who">
+          <ul class="ddl">
+            <li><a href="../dr-kyle-henry/"><img src="../img/dr-headshot.webp" alt="" loading="lazy" width="60" height="60"><span>Meet Dr. Kyle Henry</span></a></li>
+            <li><a href="../our-team/"><img src="../img/a-karen.webp" alt="" loading="lazy" width="60" height="60"><span>Meet Your Team</span></a></li>
+          </ul>
+        </div>
+      </div>
       <a class="nav__link" href="../wellness-blueprint/">Wellness Blueprint</a>
       <a class="nav__link" href="../your-first-visit/">New patients</a>
       <a class="nav__link" href="../fee-for-service/">Fees</a>
@@ -90,7 +98,12 @@
         <div class="smenu__r"><a class="smenu__a" href="../oral-conscious-sedation/">Oral conscious sedation</a></div>
       </li>
     </ul>
-    <a class="mnav__big" href="../dr-kyle-henry/">Who we are</a>
+    <ul class="smenu smenu--who">
+      <li class="smenu__i">
+        <div class="smenu__r"><a class="smenu__a" href="../dr-kyle-henry/">Who we are</a><button class="smenu__t" type="button" aria-expanded="false" aria-controls="mn-who" aria-label="Show Meet Dr. Kyle Henry and Meet Your Team"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="smenu__k" id="mn-who"><ul><li><a href="../dr-kyle-henry/">Meet Dr. Kyle Henry</a></li><li><a href="../our-team/">Meet Your Team</a></li></ul></div>
+      </li>
+    </ul>
     <a class="mnav__big" href="../wellness-blueprint/">Wellness Blueprint</a>
     <a class="mnav__big" href="../your-first-visit/">New patients</a>
     <a class="mnav__big" href="../fee-for-service/">Fees</a>
@@ -139,7 +152,7 @@
       <a class="btn btn--accent" href="../contact-us/">Request a visit <span class="btn__dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
     </div>
     <div class="foot__cols">
-      <div><h4>Who we are</h4><a href="../dr-kyle-henry/">Meet Dr. Kyle Henry</a><a href="../our-team/">Our team</a><a href="../wellness-blueprint/">The Wellness Blueprint</a><a href="../perspectives/">Perspectives</a></div>
+      <div><h4>Who we are</h4><a href="../dr-kyle-henry/">Meet Dr. Kyle Henry</a><a href="../our-team/">Meet your team</a><a href="../wellness-blueprint/">The Wellness Blueprint</a><a href="../perspectives/">Perspectives</a></div>
       <div><h4>Surgical</h4><a href="../surgical-dentistry/">Surgical dentistry</a><a href="../tooth-extractions/">Tooth extractions</a><a href="../dental-implants/">Dental implants</a><a href="../bone-grafting/">Bone grafting</a><a href="../periodontal-surgery/">Periodontal surgery</a></div>
       <div><h4>Restorative</h4><a href="../restorative-dentistry/">Restorative dentistry</a><a href="../full-mouth-reconstruction/">Full-mouth reconstruction</a><a href="../dental-crowns/">Crowns</a><a href="../dental-bridges/">Bridges</a><a href="../inlays-and-onlays/">Inlays &amp; onlays</a><a href="../dental-fillings/">Fillings</a><a href="../partial-dentures/">Partial dentures</a><a href="../restorative-dentistry/#root-canal-therapy">Root canal therapy</a></div>
       <div><h4>Gum health &amp; comfort</h4><a href="../gum-therapy/">Gum therapy</a><a href="../scaling-and-root-planing/">Scaling &amp; root planing</a><a href="../antibiotic-therapy/">Antibiotic therapy</a><a href="../laser-gum-therapy/">Laser gum therapy</a><a href="../oral-conscious-sedation/">Oral conscious sedation</a></div>
@@ -152,8 +165,8 @@
 <script src="../vendor/gsap.min.js" defer></script>
 <script src="../vendor/ScrollTrigger.min.js" defer></script>
 <script src="../vendor/lenis.min.js" defer></script>
-<script src="../sub.js?v=20261224z" defer></script>
-<script src="../site.js?v=20261224b" defer></script>
-<script type="module" src="../sub3d.js?v=20261224z"></script>
+<script src="../sub.js?v=20261225c" defer></script>
+<script src="../site.js?v=20261225c" defer></script>
+<script type="module" src="../sub3d.js?v=20261225c"></script>
 </body>
 </html>

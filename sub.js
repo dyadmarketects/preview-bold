@@ -29,13 +29,14 @@
     nav.classList.toggle('is-solid', scrollY > 30);
   };
   addEventListener('scroll', theme, { passive: true }); addEventListener('resize', theme); theme();
-  const dd = $('[data-dd]'), db = $('.dd__btn', dd); let dt;
-  const setDD = on => { dd.classList.toggle('open', on); db.setAttribute('aria-expanded', on); };
-  const hov = () => matchMedia('(hover:hover)').matches;
-  let ddAt = 0;
-  db.addEventListener('click', e => { e.stopPropagation(); if (dd.classList.contains('open') && performance.now() - ddAt < 700) return; setDD(!dd.classList.contains('open')); });
-  dd.addEventListener('mouseenter', () => { if (hov()) { clearTimeout(dt); if (!dd.classList.contains('open')) ddAt = performance.now(); setDD(true); } });
-  dd.addEventListener('mouseleave', () => { if (hov()) dt = setTimeout(() => setDD(false), 220); });
+  const dds = $$('[data-dd]').map(el => ({ el, btn: $('.dd__btn', el), at: 0, t: 0 })), hov = () => matchMedia('(hover:hover)').matches;
+  const ddSet = (d, on) => { d.el.classList.toggle('open', on); d.btn.setAttribute('aria-expanded', on); if (on) dds.forEach(o => o !== d && ddSet(o, false)); };
+  const setDD = on => dds.forEach(d => ddSet(d, on));
+  dds.forEach(d => {
+    d.btn.addEventListener('click', e => { e.stopPropagation(); if (d.el.classList.contains('open') && performance.now() - d.at < 700) return; ddSet(d, !d.el.classList.contains('open')); });
+    d.el.addEventListener('mouseenter', () => { if (hov()) { clearTimeout(d.t); if (!d.el.classList.contains('open')) d.at = performance.now(); ddSet(d, true); } });
+    d.el.addEventListener('mouseleave', () => { if (hov()) d.t = setTimeout(() => ddSet(d, false), 220); });
+  });
   const burger = $('.burger'), mnav = $('#mnav');
   const setMenu = on => {
     document.body.classList.toggle('menu-open', on); burger.setAttribute('aria-expanded', on);
@@ -51,7 +52,7 @@
     const s = scrollY > innerHeight * .7 && e > innerHeight * .6; dock.classList.toggle('show', s); if (!s) setDock(false);
   }, { passive: true });
   document.addEventListener('click', e => {
-    if (!dd.contains(e.target)) setDD(false);
+    dds.forEach(d => { if (!d.el.contains(e.target)) ddSet(d, false); });
     if (!e.target.closest('.dock')) setDock(false);
     const b = e.target.closest('.acc__btn');
     if (b) { const i = b.closest('.acc__item'), on = !i.classList.contains('open'); i.classList.toggle('open', on); b.setAttribute('aria-expanded', on); if (ok) setTimeout(() => ScrollTrigger.refresh(), 600); }

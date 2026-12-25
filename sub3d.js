@@ -31,7 +31,7 @@ async function start() {
   const rim = new T.PointLight(0xffc94a, 30, 22); rim.position.set(-3, 1.5, 3); scene.add(rim);
   if (kind === 'floss') { R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = .82; rim.color.set(0xffffff); rim.intensity = 10; key.intensity = 1.5; }
   const L = new T.GLTFLoader(); L.setMeshoptDecoder(noWasm ? await plain() : T.MeshoptDecoder);
-  const file = new URL(kind + '.glb?v=' + (kind === 'crown' ? 6 : 3), base).href;
+  const file = new URL(kind + '.glb?v=' + ({ crown: 6, inlay: 1, filling: 1 }[kind] || 3), base).href;
   let g; try { g = await L.loadAsync(file); } catch (e) { L.setMeshoptDecoder(await plain()); g = await L.loadAsync(file); }
   const box = new T.Box3().setFromObject(g.scene), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
   g.scene.position.sub(c);
@@ -39,7 +39,8 @@ async function start() {
   const unit = new T.Group(); unit.add(g.scene); unit.scale.setScalar(1 / Math.max(sz.x, sz.y, sz.z));
   const enamel = (o = {}) => new T.MeshPhysicalMaterial({ color: 0xf8f4ec, roughness: .22, clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: 1.1, ...o });
   const paint = (root, fn) => root.traverse(o => { if (o.isMesh) o.material = fn(o.material); });
-  if (kind === 'crown') { R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = .8; rim.color.set(0xfff4e0); rim.intensity = 9; key.color.set(0xffffff); key.intensity = 1.5; key.position.set(4, 5, 4); }
+  const china = kind === 'inlay' || kind === 'filling';
+  if (kind === 'crown' || china) { R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = .8; rim.color.set(0xfff4e0); rim.intensity = 9; key.color.set(0xffffff); key.intensity = 1.5; key.position.set(4, 5, 4); }
   const clips = [], parts = {};
   const isTooth = kind === 'tooth';
   if (isTooth) paint(unit, m => enamel({ map: m.map || null }));
@@ -58,6 +59,11 @@ async function start() {
       [-.19, .191].forEach(x => { const m = new T.Mesh(new T.SphereGeometry(1, 32, 20), own); m.scale.set(.04, .066, .072); m.position.set(x, .83, 0); cap.add(m); });
       unit.scale.multiplyScalar(1 / 1.24); parts.span = true;
     }
+  } else if (china) { // healthy teeth with real cavities, and the pieces that seat into them
+    paint(unit, m => new T.MeshPhysicalMaterial({ map: m.map || null, normalMap: m.normalMap || null, color: m.map ? 0xffffff : m.color, roughness: m.roughness, metalness: 0, clearcoat: { prep: 0, bone: .1, gum: .9 }[m.name] ?? 1, clearcoatRoughness: m.name === 'gum' ? .2 : .08, envMapIntensity: .82, side: T.DoubleSide }));
+    const get = n => g.scene.getObjectByName(n), group = (...n) => { const q = new T.Group(); n.forEach(k => q.add(get(k))); g.scene.add(q); return q; };
+    if (kind === 'inlay') { parts.drop = [[group('inlay', 'inlayb'), .15, 0, .70, 0], [group('onlay', 'onlayb'), .19, -.0137, .80, 1]]; }
+    else { const top = group('body', 'cavity', 'filling', 'fillingb'); top.position.y = -.243; const f = new T.Group(); f.add(get('filling'), get('fillingb')); top.add(f); parts.drop = [[f, .3, 0, .72, 0]]; g.scene.position.y += .12; }
   } else paint(unit, m => { m.envMapIntensity = 1.2; if (m.map) m.map.anisotropy = R.capabilities.getMaxAnisotropy(); m.side = T.DoubleSide; return m; });
   const rig = new T.Group(); scene.add(rig);
   const piece = (planes, mat, grow) => { // a clipped, slightly larger copy of the tooth
@@ -115,12 +121,13 @@ async function start() {
     rig.position.set((px - W / 2) / H * vh, -(py - H / 2) / H * vh + Math.sin(t * 1.1) * .045 - (1 - out(I)) * size / H * vh * .95 + Math.sin(I * Math.PI) * .12, (1 - out(I)) * -2.5);
     rig.position.x += Math.sin((1 - out(I)) * Math.PI) * size / H * vh * .34;
     rig.scale.setScalar(Math.max(.0001, size / H * vh * (.12 + .88 * back(I))));
-    const sway = kind === 'sleep-mask' || kind === 'denture' || kind === 'floss' || kind === 'implant-cutaway' || parts.span ? Math.sin(t * .55) * .55 : t * .32;
+    const sway = kind === 'sleep-mask' || kind === 'denture' || kind === 'floss' || kind === 'implant-cutaway' || parts.span || kind === 'inlay' ? Math.sin(t * .55) * .55 : t * .32;
     rig.rotation.set(tilt[0] + sy * .35, tilt[1] + sway + k * Math.PI * (kind === 'sleep-mask' ? 2 : 2) + sx * .6 + (wait && !RM ? Math.min(0, innerHeight * .5 - (a.top + a.height / 2)) / innerHeight * 1.5 : 0) - (1 - out(I)) * Math.PI * 3.5, tilt[2] + Math.sin(t * .7) * .05 + (1 - out(I)) * .7);
     if (spin) { rig.rotation.y = tilt[1] * .5 + Math.sin(t * .6) * .16 + sx * .6 - (1 - out(I)) * Math.PI * 2; unit.rotation.y = turn(Math.max(0, (now - born.t) / 1000 - 1.2)) + k * Math.PI * 2; spin.rotation.z = -t * .9; if (parts.brush) parts.brush.rotation.y = -.4 + Math.sin(t * .5) * .5; }
     const p = cl(.12 + I * .3 + k * 1.1);
     if (parts.lid) parts.lid.position.y = (build === 'cap' ? .43 : .2) * (1 - ez(cl(k * 1.7)));
     if (parts.cap) { const u = ez(cl((k - .7) / .29)), c = Math.sin(u * Math.PI); parts.cap.position.y = mix(.03 + Math.sin(t * 1.3) * .012, -.243, u); parts.cap.rotation.y = parts.span ? 0 : (1 - u) * -.9 + Math.sin(t * .5) * .12 * (1 - u); parts.cap.rotation.z = parts.span ? Math.sin(t * .9) * .025 * (1 - u) : c * .05; unit.position.y = u * (parts.span ? .097 : .12); }
+    if (parts.drop) parts.drop.forEach(([q, hi, lo, at, i]) => { const u = ez(cl((k - at) / .19)); q.position.y = mix(hi + Math.sin(t * 1.2 + i * 1.6) * .012, lo, u); q.rotation.z = Math.sin(t * .8 + i) * .03 * (1 - u); });
     if (parts.mid) parts.mid.position.y = .36 * (1 - ez(cl(k * 1.7)));
     if (build === 'lift') unit.position.y = Math.sin(t * .9) * .05;
     if (parts.orbit) parts.orbit.rotation.y = t * .5 + k * 3;
@@ -128,7 +135,7 @@ async function start() {
     rig.updateMatrixWorld(true);
     clips.forEach(q => q.l.forEach((pl, i) => q.w[i].copy(pl).applyMatrix4(q.h.matrixWorld)));
     const gone = !B || wait ? 0 : cl((innerHeight * .42 - (b.top + b.height / 2)) / (innerHeight * .3));
-    R.domElement.style.opacity = (cl(I * 5) * mix(1, wait || parts.cap ? 1 : .62, k) * (1 - gone) * (mob() ? 1 - .72 * Math.sin(k * Math.PI) ** .7 : 1)).toFixed(3);
+    R.domElement.style.opacity = (cl(I * 5) * mix(1, wait || parts.cap || parts.drop ? 1 : .62, k) * (1 - gone) * (mob() ? 1 - .72 * Math.sin(k * Math.PI) ** .7 : 1)).toFixed(3);
     R.render(scene, cam);
   };
   window.__draw = draw;
