@@ -2119,3 +2119,5 @@ main{overflow-x:clip}
 @media (max-width:760px){.portal .hero__ctas{gap:10px;flex-wrap:wrap}.portal .hero__btn{white-space:nowrap;font-size:14.5px;gap:9px;padding-left:17px!important;padding-right:6px!important}.portal .hero__btn .btn__dot{width:30px;height:30px}}
 
 .dock{transition:translate .7s var(--ease),opacity .3s,visibility .3s}.film-on .dock{opacity:0;visibility:hidden;pointer-events:none}
+
+.foot__soc{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px;margin:22px 0;padding:0;list-style:none}.foot__soc a{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#243254;color:#fff;transition:background .25s,transform .25s}.foot__soc a:hover{background:var(--red);transform:translateY(-3px)}.foot__soc svg{width:21px}

@@ -58,6 +58,15 @@
     new IntersectionObserver(e => { if (!e[0].isIntersecting && !v.paused && document.pictureInPictureElement !== v) v.pause(); }, { threshold: .15 }).observe(f);
   });
 
+  /* ---- exam light by the form: switches on when you reach it, stays lit, replay or pause any time ---- */
+  $$('[data-lamp]').forEach(f => {
+    const v = $('video', f), b = $('.lamp__b', f); let held = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const ui = () => { const off = v.paused || v.ended; f.classList.toggle('is-off', off); b.setAttribute('aria-label', off ? 'Play the video' : 'Pause the video'); };
+    ['play', 'pause', 'ended'].forEach(n => v.addEventListener(n, ui)); ui();
+    b.addEventListener('click', () => { if (v.paused || v.ended) { held = false; v.play().catch(() => {}); } else { held = true; v.pause(); } });
+    new IntersectionObserver(e => { if (e[0].isIntersecting) { if (!held && !v.ended) v.play().catch(() => {}); } else if (!v.paused) v.pause(); }, { threshold: .4 }).observe(f);
+  });
+
   document.querySelectorAll('[data-form]').forEach(f => f.addEventListener('submit', async e => {
     e.preventDefault();
     const msg = f.querySelector('.form__msg'), btn = f.querySelector('[type=submit]');
