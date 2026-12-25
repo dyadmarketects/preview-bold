@@ -64,7 +64,8 @@
     if (id.length < 2) return;
     let t = $(id);
     if (!t) return;
-    if (!t.offsetHeight) { const p = $('.portal'), s = p.parentElement.classList.contains('pin-spacer') ? p.parentElement : p; t = null; e.preventDefault(); const y = s.getBoundingClientRect().bottom + scrollY - innerHeight; return lenis ? lenis.scrollTo(y, { duration: 2 }) : scrollTo(0, y); }
+    // the welcome headline sits at the end of the hero's tear, so that is where its links stop
+    if (id === '#welcome' || !t.offsetHeight) { setMenu(false); setDD(false); const p = $('.portal'), s = p.parentElement.classList.contains('pin-spacer') ? p.parentElement : p; t = null; e.preventDefault(); const y = s.getBoundingClientRect().bottom + scrollY - innerHeight; return lenis ? lenis.scrollTo(y, { duration: 2 }) : scrollTo(0, y); }
     e.preventDefault();
     setMenu(false); setDD(false);
     scrollToEl(t);

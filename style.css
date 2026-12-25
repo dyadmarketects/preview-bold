@@ -2156,3 +2156,4 @@ main{overflow-x:clip}
 /* service card art never rises into the text above it */
 .svcs .wcard__art{margin-top:62px}
 @media (max-width:640px){.svcs .wcard__art{max-width:326px;min-height:240px;margin-top:70px}}
+.flaps{pointer-events:none}
