@@ -31,7 +31,7 @@ async function start() {
   const rim = new T.PointLight(0xffc94a, 30, 22); rim.position.set(-3, 1.5, 3); scene.add(rim);
   if (kind === 'floss') { R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = .82; rim.color.set(0xffffff); rim.intensity = 10; key.intensity = 1.5; }
   const L = new T.GLTFLoader(); L.setMeshoptDecoder(noWasm ? await plain() : T.MeshoptDecoder);
-  const file = new URL(kind + '.glb?v=' + (kind === 'crown' ? 5 : 3), base).href;
+  const file = new URL(kind + '.glb?v=' + (kind === 'crown' ? 6 : 3), base).href;
   let g; try { g = await L.loadAsync(file); } catch (e) { L.setMeshoptDecoder(await plain()); g = await L.loadAsync(file); }
   const box = new T.Box3().setFromObject(g.scene), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
   g.scene.position.sub(c);
@@ -44,8 +44,20 @@ async function start() {
   const isTooth = kind === 'tooth';
   if (isTooth) paint(unit, m => enamel({ map: m.map || null }));
   else if (kind === 'crown') { // two real pieces: a hollow porcelain crown and the prepared tooth it slides over
-    paint(unit, m => new T.MeshPhysicalMaterial({ map: m.map || null, normalMap: m.normalMap || null, color: m.map ? 0xffffff : m.color, roughness: m.roughness, metalness: 0, clearcoat: m.name === 'crown' ? 1 : .55, clearcoatRoughness: m.name === 'crown' ? .06 : .22, envMapIntensity: .82, side: T.DoubleSide }));
-    const cap = new T.Group(), par = g.scene; ['crown', 'inner'].forEach(n => { const o = g.scene.getObjectByName(n); if (o) cap.add(o); }); par.add(cap); parts.cap = cap;
+    paint(unit, m => new T.MeshPhysicalMaterial({ map: m.map || null, normalMap: m.normalMap || null, color: m.map ? 0xffffff : m.color, roughness: m.roughness, metalness: 0, clearcoat: m.name !== 'tooth' ? 1 : .55, clearcoatRoughness: m.name !== 'tooth' ? .06 : .22, envMapIntensity: .82, side: T.DoubleSide }));
+    const cap = new T.Group(), par = g.scene, pontic = g.scene.getObjectByName('pontic'); pontic.removeFromParent(); ['crown', 'inner'].forEach(n => { const o = g.scene.getObjectByName(n); if (o) cap.add(o); }); par.add(cap); parts.cap = cap;
+    if (build === 'span') { // a three-unit bridge from the same pieces: two crowns over prepared teeth, one closed crown filling the gap
+      const crown = g.scene.getObjectByName('crown'), inner = g.scene.getObjectByName('inner'), tooth = g.scene.getObjectByName('tooth'), glaze = []; crown.traverse(o => { if (o.isMesh) glaze.push(o.material); });
+      const own = glaze[0].clone(); own.map = null; own.normalMap = null; own.color.set(0xf4f5f5);
+      cap.clear(); tooth.removeFromParent();
+      [[-.376, .5, 1, 1, 1], [0, 3.5, .97, .95, .97], [.385, 2.1, 1.05, 1, 1.04]].forEach(([x, r, a, b, c], i) => {
+        const u = new T.Group(); u.position.set(x, i === 1 ? .045 : 0, 0); u.scale.set(a, b, c); const q = new T.Group(); q.rotation.y = r; q.add(crown.clone()); u.add(q); cap.add(u);
+        if (i === 1) { q.clear(); q.add(pontic.clone()); }
+        else { q.add(inner.clone()); const p = new T.Group(); p.position.x = x; p.scale.set(a, 1, c); p.rotation.y = i ? .35 : -.3; p.add(tooth.clone()); par.add(p); }
+      });
+      [-.19, .191].forEach(x => { const m = new T.Mesh(new T.SphereGeometry(1, 32, 20), own); m.scale.set(.04, .066, .072); m.position.set(x, .83, 0); cap.add(m); });
+      unit.scale.multiplyScalar(1 / 1.24); parts.span = true;
+    }
   } else paint(unit, m => { m.envMapIntensity = 1.2; if (m.map) m.map.anisotropy = R.capabilities.getMaxAnisotropy(); m.side = T.DoubleSide; return m; });
   const rig = new T.Group(); scene.add(rig);
   const piece = (planes, mat, grow) => { // a clipped, slightly larger copy of the tooth
@@ -103,12 +115,12 @@ async function start() {
     rig.position.set((px - W / 2) / H * vh, -(py - H / 2) / H * vh + Math.sin(t * 1.1) * .045 - (1 - out(I)) * size / H * vh * .95 + Math.sin(I * Math.PI) * .12, (1 - out(I)) * -2.5);
     rig.position.x += Math.sin((1 - out(I)) * Math.PI) * size / H * vh * .34;
     rig.scale.setScalar(Math.max(.0001, size / H * vh * (.12 + .88 * back(I))));
-    const sway = kind === 'sleep-mask' || kind === 'denture' || kind === 'floss' || kind === 'implant-cutaway' ? Math.sin(t * .55) * .55 : t * .32;
+    const sway = kind === 'sleep-mask' || kind === 'denture' || kind === 'floss' || kind === 'implant-cutaway' || parts.span ? Math.sin(t * .55) * .55 : t * .32;
     rig.rotation.set(tilt[0] + sy * .35, tilt[1] + sway + k * Math.PI * (kind === 'sleep-mask' ? 2 : 2) + sx * .6 + (wait && !RM ? Math.min(0, innerHeight * .5 - (a.top + a.height / 2)) / innerHeight * 1.5 : 0) - (1 - out(I)) * Math.PI * 3.5, tilt[2] + Math.sin(t * .7) * .05 + (1 - out(I)) * .7);
     if (spin) { rig.rotation.y = tilt[1] * .5 + Math.sin(t * .6) * .16 + sx * .6 - (1 - out(I)) * Math.PI * 2; unit.rotation.y = turn(Math.max(0, (now - born.t) / 1000 - 1.2)) + k * Math.PI * 2; spin.rotation.z = -t * .9; if (parts.brush) parts.brush.rotation.y = -.4 + Math.sin(t * .5) * .5; }
     const p = cl(.12 + I * .3 + k * 1.1);
     if (parts.lid) parts.lid.position.y = (build === 'cap' ? .43 : .2) * (1 - ez(cl(k * 1.7)));
-    if (parts.cap) { const u = ez(cl((k - .7) / .29)), c = Math.sin(u * Math.PI); parts.cap.position.y = mix(.03 + Math.sin(t * 1.3) * .012, -.243, u); parts.cap.rotation.y = (1 - u) * -.9 + Math.sin(t * .5) * .12 * (1 - u); parts.cap.rotation.z = c * .05; unit.position.y = u * .12; }
+    if (parts.cap) { const u = ez(cl((k - .7) / .29)), c = Math.sin(u * Math.PI); parts.cap.position.y = mix(.03 + Math.sin(t * 1.3) * .012, -.243, u); parts.cap.rotation.y = parts.span ? 0 : (1 - u) * -.9 + Math.sin(t * .5) * .12 * (1 - u); parts.cap.rotation.z = parts.span ? Math.sin(t * .9) * .025 * (1 - u) : c * .05; unit.position.y = u * (parts.span ? .097 : .12); }
     if (parts.mid) parts.mid.position.y = .36 * (1 - ez(cl(k * 1.7)));
     if (build === 'lift') unit.position.y = Math.sin(t * .9) * .05;
     if (parts.orbit) parts.orbit.rotation.y = t * .5 + k * 3;
