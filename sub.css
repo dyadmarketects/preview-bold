@@ -597,3 +597,9 @@
 
 .filmsec__h{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(20px,5vw,80px);align-items:center;margin-bottom:52px}.filmsec__h p{margin:0;font-size:clamp(17px,1.2vw,20px);line-height:1.6}
 .filmsec .film{margin-bottom:0;width:min(1060px,100%)}@media (max-width:860px){.filmsec__h{grid-template-columns:1fr}.filmsec .film{width:calc(100% - 4px)}}
+
+/* a head that pops out: the same picture again above the torn paper, showing only its top half */
+.tearbox__over{position:absolute;inset:0;clip-path:inset(-45% -25% 55% -25%);pointer-events:none}
+.tearbox__over .fig{position:absolute}.tearbox__over .fig img{display:block;width:100%;height:auto}
+/* phones: the photo drifts as you scroll, so the page colour carries on below the fade and nothing shows through */
+@media (max-width:860px){.sh__wash::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:45%;background:rgb(var(--wash))}}
