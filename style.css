@@ -1858,3 +1858,12 @@ body{font-weight:400;letter-spacing:.002em}
 @media (max-width:1180px){.dd__feature{display:flex}}
 @media (prefers-reduced-motion:reduce){.smenu__k,.smenu__t svg{transition:none!important}}
 .form select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23243254' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 18px center/13px;padding-right:44px}
+/* the travelling tooth (5) passes over the torn edge (4) but behind the Blueprint words (6) */
+.bp{z-index:auto}
+.bp.tear::before,.bp.tear::after{z-index:4}
+.bp__inner{z-index:auto}
+.bp__head,.bp__steps{position:relative;z-index:6}
+@media (min-width:761px){.bp__left,.bp__side{position:relative;z-index:6}}
+@media (max-width:760px){.bp__left,.bp__side{z-index:6}}
+.bp--in{transform:none!important;position:relative!important}
+.bp__head .h2,.bp__sub{text-shadow:0 0 3px #243254,0 0 10px #243254,0 0 20px #243254,0 0 34px #243254}

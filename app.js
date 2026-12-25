@@ -929,3 +929,10 @@
     go(); setTimeout(go, 500); setTimeout(go, 1200);
   }, 250));
 })();
+
+/* while the Blueprint section is still scrolling in, let the travelling tooth pass between its torn edge and its words */
+(() => {
+  const bp = document.querySelector('.bp'); if (!bp) return;
+  const on = () => { const p = bp.parentElement, a = p && p.classList.contains('pin-spacer') ? p : bp; bp.classList.toggle('bp--in', a !== bp && a.getBoundingClientRect().top > 1); };
+  addEventListener('scroll', on, { passive: true }); addEventListener('resize', on); addEventListener('load', () => setTimeout(on, 300)); on();
+})();

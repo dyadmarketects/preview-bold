@@ -469,3 +469,5 @@
 @media (max-width:860px){.fl:is([data-build=mount],[data-build=span]) .say::before{top:calc(70px + .46*54vh)}}
 @media (max-width:860px){.fl:is([data-build=mount],[data-build=span]) .sh .note{left:-7%!important;top:-4%!important;font-size:21px}}
 .fl[data-build=span]{--glow-c:#9AF0D3}
+/* stacking inside the 3D run: torn edge (1) < 3D model (2) < cards and text (4) */
+.fl .tear::before,.fl .tear::after{z-index:1}
