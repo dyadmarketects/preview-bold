@@ -48,7 +48,11 @@
   /* ---- films: play on request, pause when scrolled away, nudge the visit button at the end ---- */
   $$('[data-film]').forEach(f => {
     const v = $('video', f), b = $('.film__play', f), sec = f.closest('section'), cta = sec && $('.scene__ctas .btn--accent, .nx .btn--accent', sec);
-    b.addEventListener('click', () => { f.classList.add('is-on'); v.controls = true; const r = v.play(); if (r && r.catch) r.catch(() => {}); v.focus({ preventScroll: true }); });
+    const set = f.closest('.films'), it = f.closest('.films__i');
+    b.addEventListener('click', () => {
+      $$('[data-film] video').forEach(o => { if (o !== v) o.pause(); });
+      if (set) { $$('.films__i.is-on', set).forEach(o => o.classList.remove('is-on')); it.classList.add('is-on'); requestAnimationFrame(() => { const r = f.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight) { const y = r.top + scrollY - Math.max(100, (innerHeight - r.height) / 2); window.__lenis ? window.__lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); } }); }
+      f.classList.add('is-on'); v.controls = true; const r = v.play(); if (r && r.catch) r.catch(() => {}); v.focus({ preventScroll: true }); });
     v.addEventListener('ended', () => { if (cta) { cta.classList.remove('nudge'); void cta.offsetWidth; cta.classList.add('nudge'); } });
     new IntersectionObserver(e => { if (!e[0].isIntersecting && !v.paused && document.pictureInPictureElement !== v) v.pause(); }, { threshold: .15 }).observe(f);
   });

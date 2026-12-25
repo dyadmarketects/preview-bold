@@ -603,3 +603,15 @@
 .tearbox__over .fig{position:absolute}.tearbox__over .fig img{display:block;width:100%;height:auto}
 /* phones: the photo drifts as you scroll, so the page colour carries on below the fade and nothing shows through */
 @media (max-width:860px){.sh__wash::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:45%;background:rgb(var(--wash))}}
+
+/* Dr. Henry's explainer films */
+.films{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px clamp(22px,2.6vw,40px);align-items:start}
+.films--2,.films--4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.films__i{min-width:0}.films .film,.filmsec .films .film{width:100%;margin:0}
+.films .film::before,.films .film::after{width:70px;height:21px;top:-11px}.films .film::before{left:-16px}.films .film::after{right:-16px}
+.films .film__t{display:none}.films .film__dot{width:clamp(58px,5vw,78px)}
+.films__n{display:flex;justify-content:space-between;gap:14px;margin:16px 2px 0!important;font:600 1rem/1.3 var(--sans);color:var(--ink)}.films__n b{font-weight:700}.films__n span{white-space:nowrap;color:var(--ink-2)}
+.films__i.is-on{grid-column:1/-1;order:-1}
+.art__b .film{width:100%;margin:26px 0 44px}.art__b .films{margin:34px 0 20px}.art__b .films .film{margin:0}
+@media (max-width:860px){.films,.films--2,.films--4{grid-template-columns:1fr;gap:34px}}
+.films--3 .film__dot{width:54px;box-shadow:0 0 0 6px rgba(255,255,255,.34),0 16px 30px -12px rgba(90,0,10,.7)}@media (max-width:860px){.films .film__dot,.filmsec .film__dot,.art__b .film__dot{width:56px}}
