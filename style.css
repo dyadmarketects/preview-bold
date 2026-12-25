@@ -1636,7 +1636,7 @@ body{font-weight:400;letter-spacing:.002em}
 .wcard{position:absolute;left:50%;top:var(--wtop,70px);width:var(--cw);margin-left:calc(var(--cw) / -2);aspect-ratio:.7;transform-origin:50% 50%;will-change:transform}
 .wcard--1{--cb:#9AF0D3;--ct:var(--ink);--cbh:#243254;--cth:#fff;--rc:rgba(255,255,255,.5)}
 .wcard--2{--cb:#FAC217;--ct:var(--ink);--cbh:#EF4748;--cth:#fff;--rc:rgba(255,255,255,.5)}
-.wcard--3{--cb:#2ACAD0;--ct:var(--ink);--cbh:#243254;--cth:#fff;--rc:rgba(255,255,255,.45)}
+.wcard--3{--cb:#FFD9D3;--ct:var(--ink);--cbh:#243254;--cth:#fff;--rc:rgba(255,255,255,.45)}
 .wcard--4{--cb:#243254;--ct:#fff;--cbh:#2ACAD0;--cth:var(--ink);--rc:rgba(255,255,255,.14)}
 .wcard--5{--cb:#EF4748;--ct:#fff;--cbh:#FAC217;--cth:var(--ink);--rc:rgba(255,255,255,.4)}
 .wcard--6{--cb:#FFFFFF;--ct:var(--ink);--cbh:#9AF0D3;--cth:var(--ink);--rc:#E6F6EE}
@@ -2121,3 +2121,15 @@ main{overflow-x:clip}
 .dock{transition:translate .7s var(--ease),opacity .3s,visibility .3s}.film-on .dock{opacity:0;visibility:hidden;pointer-events:none}
 
 .foot__soc{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px;margin:22px 0;padding:0;list-style:none}.foot__soc a{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#243254;color:#fff;transition:background .25s,transform .25s}.foot__soc a:hover{background:var(--red);transform:translateY(-3px)}.foot__soc svg{width:21px}
+
+/* service colour code, used in the menus: surgical mint, restorative yellow, gum blush, sedation navy */
+.fc--surgical-dentistry,[data-svc="surgical-dentistry"]{--f:#9AF0D3;--ft:#243254}.fc--restorative-dentistry,[data-svc="restorative-dentistry"]{--f:#FAC217;--ft:#243254}.fc--gum-therapy,[data-svc="gum-therapy"]{--f:#FFD9D3;--ft:#243254}.fc--oral-conscious-sedation{--f:#243254;--ft:#fff}
+.mgs .mg__h{background:var(--f);color:var(--ft);border:0;border-radius:14px;padding:14px 16px 15px;margin:0 -10px 10px}
+.mgs .mg__h:hover{color:var(--ft);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.mgs .mg+.mg{border-left:0;padding-left:0}
+.mgs .mg li a:hover,.mgs .mg li a:focus-visible{background:color-mix(in srgb,var(--f) 50%,#fff)}
+.mgs .fc--oral-conscious-sedation li a:hover,.mgs .fc--oral-conscious-sedation li a:focus-visible{background:rgba(36,50,84,.1)}
+.mm__in :is(.mmx[data-svc],.mm-f)>.mm2{justify-content:flex-start}
+.mm__in :is(.mmx[data-svc],.mm-f)>.mm2::before{content:"";flex:none;width:22px;height:22px;border-radius:7px;background:var(--f);box-shadow:inset 0 0 0 1px rgba(36,50,84,.16)}
+.mm__in .mmx[data-svc]>.mm2 svg{margin-left:auto}
+.mm__in .mmx[data-svc] .mmx__p>ul{border-left-color:var(--f)}

@@ -622,3 +622,37 @@
 .lamp__b{position:absolute;right:16px;bottom:16px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(36,50,84,.85);color:#fff;display:grid;place-items:center;cursor:pointer}.lamp__b svg{width:18px;fill:currentColor}.lamp .pl{display:none}.lamp.is-off .pa{display:none}.lamp.is-off .pl{display:block}.lamp__b:focus-visible{outline:3px solid #FAC217;outline-offset:3px}
 @media (max-width:860px){.lamp{margin-inline:auto}}
 .lamp .tape{left:50%;right:auto;top:-14px;width:110px;margin-left:-55px;z-index:2;rotate:-3deg}
+
+/* ---- section colours: every service page runs its own order (build/paint.py) ---- */
+.sub .k{background:var(--kb);color:var(--ink);--tc:var(--kb);--bandbg:var(--kb);--on:var(--ink)}
+.sub .k--white{--kb:#fff}.sub .k--pale{--kb:#F7FBFA}
+.sub .k--mist{--kb:#DDF8EE;--em:#C62A2C;--kraft:#FAC217}
+.sub .k--mint{--kb:#9AF0D3;--em:#C62A2C;--kraft:#fff}
+.sub .k--butter{--kb:#FFF0BF;--em:#C62A2C}
+.sub .k--yellow{--kb:#FAC217;--em:#B3211F}
+.sub .k--blush{--kb:#FFD9D3;--em:#B8242A;--kraft:#fff}
+.sub .k--sky{--kb:#CDF3F4;--em:#C62A2C;--kraft:#FFF0BF}
+.sub .k--aqua{--kb:#2ACAD0;--em:#fff}
+.sub .k--navy{--kb:#243254;--em:#FAC217}.sub .k--teal{--kb:#0E6F74;--em:#FFE08A}.sub .k--red{--kb:#C92A30;--em:#FFE08A}
+.sub .end.k--navy{--em:#9AF0D3}
+.sub .k:not(.k--white,.k--pale,.k--d){--ink-2:#36436A;--line:rgba(36,50,84,.24)}
+.sub .k--d{--ink:#F7FBFA;--ink-2:rgba(247,251,250,.88);--line:rgba(255,255,255,.28)}
+.sub .k--d :is(.fcard,.tc,.rq:not(.rq--red,.rq--ink),.film,.form){--ink:#243254;--ink-2:#4E5B7C;--line:rgba(36,50,84,.14);--em:#C62A2C}
+.sub .k .h2 em{color:var(--em)}
+.sub .k--aqua .h2 em{color:#243254}
+.sub .k.say .h2{text-shadow:0 0 22px var(--kb),0 0 22px var(--kb),0 0 40px var(--kb)}
+.sub .k:not(.k--white,.k--pale) .duo>div:first-child{background:#243254;color:#fff}
+.sub .k--red .nx .btn--accent{--accent:#fff;--accent-d:#FFE08A;--on-accent:#243254;--accent-sh:rgba(60,0,0,.4)}
+.sub .k--red .nx .btn--accent .btn__dot{background:#243254;color:#fff}
+.sub .end.k--red .form .btn--accent{--accent:#243254;--accent-d:#18233f}
+
+/* ---- the bar keeps its service family's colour the whole way down the page ---- */
+[data-fam] .nav::before{background:color-mix(in srgb,var(--fam) 96%,transparent)}
+[data-fam]:not(.sub--comfort) .nav :is(.nav__link[aria-current],.nl [data-top].on>.nav__link){background:rgba(255,255,255,.62);color:#243254}
+.sub .rq--ink{background:#243254}
+.sub .trio.k .trio__h .link{color:var(--ink)}
+.sub .k:is(.k--yellow,.k--aqua,.k--mint) :is(.src,.prose) a{color:var(--ink)}
+.strip--blush{--sc:#FFD9D3;--sd:#FFEDEA}
+.sub .k .kraft .link{color:#243254}
+.sub .k:not(.k--white,.k--pale) .duo>div:first-child a{color:#FFE08A}
+.sub .k--red :is(p,dt),.sub .end.k--red :is(p,.end__f){color:#fff;opacity:1}.sub .end.k--red .form p{color:#4E5B7C}

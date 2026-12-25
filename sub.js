@@ -16,7 +16,10 @@
   }
   /* nav */
   const nav = $('#nav'), layers = $$('main section, .foot'); let bg0 = '';
+  const fam = document.body.hasAttribute('data-fam');   // service pages: the bar wears the family colour all the way down
+  if (fam) { const d = document.body.classList.contains('sub--comfort'); nav.classList.toggle('on-dark', d); nav.classList.toggle('on-tint', !d); }
   const theme = () => {
+    if (fam) { nav.classList.toggle('is-solid', scrollY > 30 || !!$('.sh--photo')); return; }
     const y = nav.offsetHeight / 2;
     for (const l of layers) {
       const r = l.getBoundingClientRect();
