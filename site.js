@@ -45,6 +45,14 @@
     if (b = e.target.closest('.acc__morebtn')) { b.closest('.acc').classList.add('show-all'); b.setAttribute('aria-expanded', true); settle(b); }
   });
 
+  /* ---- films: play on request, pause when scrolled away, nudge the visit button at the end ---- */
+  $$('[data-film]').forEach(f => {
+    const v = $('video', f), b = $('.film__play', f), sec = f.closest('section'), cta = sec && $('.scene__ctas .btn--accent, .nx .btn--accent', sec);
+    b.addEventListener('click', () => { f.classList.add('is-on'); v.controls = true; const r = v.play(); if (r && r.catch) r.catch(() => {}); v.focus({ preventScroll: true }); });
+    v.addEventListener('ended', () => { if (cta) { cta.classList.remove('nudge'); void cta.offsetWidth; cta.classList.add('nudge'); } });
+    new IntersectionObserver(e => { if (!e[0].isIntersecting && !v.paused && document.pictureInPictureElement !== v) v.pause(); }, { threshold: .15 }).observe(f);
+  });
+
   document.querySelectorAll('[data-form]').forEach(f => f.addEventListener('submit', async e => {
     e.preventDefault();
     const msg = f.querySelector('.form__msg'), btn = f.querySelector('[type=submit]');

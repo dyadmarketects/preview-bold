@@ -789,14 +789,6 @@
   })();
 
 
-  /* ================= the film in "What we believe" ================= */
-  $$('[data-film]').forEach(f => {
-    const v = $('video', f), b = $('.film__play', f), cta = $('.scene__ctas .btn--accent');
-    b.addEventListener('click', () => { f.classList.add('is-on'); v.controls = true; const r = v.play(); if (r && r.catch) r.catch(() => {}); v.focus({ preventScroll: true }); });
-    v.addEventListener('ended', () => { if (cta) { cta.classList.remove('nudge'); void cta.offsetWidth; cta.classList.add('nudge'); } });
-    new IntersectionObserver(e => { if (!e[0].isIntersecting && !v.paused && document.pictureInPictureElement !== v) v.pause(); }, { threshold: .15 }).observe(f);   // scrolled away: stop talking
-  });
-
   // sections moved around: refresh the pins in page order, not in the order they were created
   if (hasGsap) { ScrollTrigger.sort(); ScrollTrigger.refresh(); }
 
