@@ -663,3 +663,20 @@
 @media (max-width:860px){.bal--trio{--w:64px;left:auto;right:20px;top:-52px}.bal--ps{--w:56px;left:auto;right:22px;top:calc(var(--nav-h) + 14px)}.bal--pt{display:none}.bal--pl{display:none}.bal--pr{--w:54px;right:16px;top:calc(var(--nav-h) + 12px)}.bal--find{--w:58px;right:16px;top:-34px;z-index:7}}
 @media (max-width:860px){.bal--pr{--w:42px;right:12px;top:calc(var(--nav-h) + 2px)}}
 @media (max-width:860px){.bal--pr{top:calc(var(--nav-h) + 22px)}}
+
+/* comparison table on phones: all three options stay side by side, each question becomes a bar above its answers */
+.cmp tbody td{background:#fff}
+@media (max-width:760px){
+  .cmp__w{overflow:hidden;border-radius:18px}
+  .cmp table{display:block;min-width:0;font-size:14.5px;line-height:1.4}
+  .cmp :is(thead,tbody){display:block}
+  .cmp tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cmp thead tr{align-items:stretch}
+  .cmp thead th:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+  .cmp thead th{padding:14px 6px 14px 12px;font-size:15px;line-height:1.2;border:0}
+  .cmp thead th a{display:inline-block;padding:4px 0}
+  .cmp tbody th{grid-column:1/-1;width:auto;padding:10px 12px;font-weight:700;font-size:14.5px;background:#E6F1F6;border:0}
+  .cmp tbody td{padding:12px 6px 16px 12px;border:0;overflow-wrap:break-word;hyphens:manual}
+  .cmp tbody td+td,.cmp thead th:nth-child(n+3){border-left:1px solid rgba(36,50,84,.12)}
+}
+@media (max-width:350px){.cmp table,.cmp thead th{font-size:13.5px}.cmp thead th,.cmp tbody td{padding-left:9px;padding-right:4px}}
