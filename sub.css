@@ -441,3 +441,25 @@
 @media (max-width:860px){.sub--comfort .sh--photo .note{display:none}.more--fit .fit__row{position:relative}}
 .more--fit .land .say__a{bottom:-24%}
 @media (max-width:860px){.more--fit .land .say__a{bottom:-62px}}
+/* night sky for the sedation hero: bright cloud only by the moon, faint ones low down, stars in the margins */
+.sh__sky{position:absolute;inset:0;pointer-events:none}
+.sh__sky .star{box-shadow:0 0 8px rgba(255,255,255,.7)}
+.sh__sky .star:nth-child(3n){width:7px;height:7px;background:#FFE9A8}
+.sh__sky .cloudy{z-index:auto;overflow:visible}
+.sh__sky .drift{animation:drift 15s ease-in-out infinite alternate}
+.c-moon{width:clamp(110px,12vw,220px);right:4.2vw;top:calc(7% + 7.6vw)}
+.c-low{width:clamp(150px,17vw,310px);right:1vw;bottom:-1.5%;opacity:.13;filter:none!important}
+.c-far{width:clamp(110px,12vw,220px);left:57%;bottom:1%;opacity:.1;filter:none!important}
+.c-low .drift{animation-duration:23s;animation-direction:alternate-reverse}.c-far .drift{animation-duration:19s}
+@keyframes drift{from{transform:translateX(-9px)}to{transform:translateX(13px)}}
+@media (max-width:860px){
+  .sub--comfort .sh__sun{display:block;width:64px;right:26px;top:calc(min(54vh,104vw) + 26px)}
+  .c-moon{width:62px;right:54px;top:calc(min(54vh,104vw) + 62px)}
+  .c-low{width:150px;right:-14px;bottom:12px}.c-far{display:none}
+  .sh__sky .star{display:none}
+  .sh__sky .st9,.sh__sky .st10,.sh__sky .st11,.sh__sky .st12{display:block;top:auto!important;bottom:calc(20px + var(--b,0px))}
+  .sh__sky .st9{left:88%!important;--b:22px}.sh__sky .st10{left:62%!important;--b:4px}.sh__sky .st11{left:34%!important;--b:18px}.sh__sky .st12{left:9%!important;--b:2px}
+}
+@media (prefers-reduced-motion:reduce){.sh__sky .drift,.sh__sky .star{animation:none}}
+@media (min-width:861px) and (max-height:719px){.c-low,.c-far{display:none}}
+@media (max-width:860px){.c-low{width:92px;right:8px;bottom:4px}}
