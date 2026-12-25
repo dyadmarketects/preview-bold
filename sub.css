@@ -463,3 +463,8 @@
 @media (prefers-reduced-motion:reduce){.sh__sky .drift,.sh__sky .star{animation:none}}
 @media (min-width:861px) and (max-height:719px){.c-low,.c-far{display:none}}
 @media (max-width:860px){.c-low{width:92px;right:8px;bottom:4px}}
+/* dental crowns: white porcelain needs some colour behind it where it lands */
+.fl[data-build=mount] .say::before{content:"";position:absolute;left:50%;top:calc(120px + .46*min(560px,64vh));width:min(560px,80vw);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#BDF5E4}
+.fl[data-build=mount] .say .h2{text-shadow:0 0 18px rgba(255,255,255,.75),0 0 34px rgba(255,255,255,.6)}
+@media (max-width:860px){.fl[data-build=mount] .say::before{top:calc(70px + .46*54vh)}}
+@media (max-width:860px){.fl[data-build=mount] .sh .note{left:-7%!important;top:-4%!important;font-size:21px}}
