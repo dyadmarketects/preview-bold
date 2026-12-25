@@ -656,3 +656,13 @@
 .sub .k .kraft .link{color:#243254}
 .sub .k:not(.k--white,.k--pale) .duo>div:first-child a{color:#FFE08A}
 .sub .k--red :is(p,dt),.sub .end.k--red :is(p,.end__f){color:#fff;opacity:1}.sub .end.k--red .form p{color:#4E5B7C}
+
+/* balloon spots on inner pages */
+.bal--trio{--w:clamp(78px,7.6vw,124px);left:53%;top:-74px;z-index:7}
+.bal--ps{--w:clamp(66px,6.4vw,112px);left:50%;top:calc(var(--nav-h) + 34px)}
+.bal--pt{--w:clamp(44px,4vw,68px);right:3%;top:calc(var(--nav-h) + 60px)}.bal--pt img{animation-delay:-5s}
+.bal--pl{--w:clamp(60px,10vw,176px);left:6%;top:calc(var(--nav-h) + 40px)}.bal--pr{--w:clamp(48px,7.4vw,128px);right:8%;top:calc(var(--nav-h) + 84px)}.bal--pr img{animation-delay:-5s}
+.bal--find{--w:clamp(70px,8vw,136px);right:4%;top:70px}
+@media (max-width:860px){.bal--trio{--w:64px;left:auto;right:20px;top:-52px}.bal--ps{--w:56px;left:auto;right:22px;top:calc(var(--nav-h) + 14px)}.bal--pt{display:none}.bal--pl{display:none}.bal--pr{--w:54px;right:16px;top:calc(var(--nav-h) + 12px)}.bal--find{--w:58px;right:16px;top:-34px;z-index:7}}
+@media (max-width:860px){.bal--pr{--w:42px;right:12px;top:calc(var(--nav-h) + 2px)}}
+@media (max-width:860px){.bal--pr{top:calc(var(--nav-h) + 22px)}}

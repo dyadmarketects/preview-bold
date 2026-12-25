@@ -2133,3 +2133,18 @@ main{overflow-x:clip}
 .mm__in :is(.mmx[data-svc],.mm-f)>.mm2::before{content:"";flex:none;width:22px;height:22px;border-radius:7px;background:var(--f);box-shadow:inset 0 0 0 1px rgba(36,50,84,.16)}
 .mm__in .mmx[data-svc]>.mm2 svg{margin-left:auto}
 .mm__in .mmx[data-svc] .mmx__p>ul{border-left-color:var(--f)}
+
+/* ---- little hot air balloons: they rise a touch as you scroll, drift and sway ---- */
+.bal{position:absolute;z-index:3;width:var(--w,96px);pointer-events:none;transform:translate3d(0,var(--by,0px),0)}
+.bal img{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 12px rgba(20,30,50,.24));transform-origin:50% 12%;animation:balloon 9s ease-in-out infinite alternate;animation-play-state:paused}
+.bal.is-up img{animation-play-state:running}
+@keyframes balloon{0%{transform:translate(-9px,7px) rotate(-2.6deg)}50%{transform:translate(4px,-9px) rotate(.6deg)}100%{transform:translate(11px,5px) rotate(2.8deg)}}
+.bal--s1{--w:clamp(74px,9.4vw,168px);right:3.4%;top:21%;z-index:1}.bal--s1 img{animation-duration:11s}
+.bal--s2{--w:clamp(48px,5.8vw,104px);left:4.6%;top:30%;z-index:1}.bal--s2 img{animation-delay:-4s}
+.bal--s3{--w:clamp(28px,2.9vw,52px);right:15.5%;top:51%;z-index:1}.bal--s3 img{animation-delay:-6s;animation-duration:8s}
+.bal--hello{--w:clamp(70px,8vw,140px);right:4.5%;bottom:9%}
+@media (max-width:860px){.bal--s1{right:3%;top:auto;bottom:53svh;--w:66px}.bal--s2{display:none}.bal--s3{right:auto;left:36%;top:auto;bottom:51.5svh;--w:32px}.bal--hello{--w:62px;right:14px;bottom:auto;top:26px}}
+@media (prefers-reduced-motion:reduce){.bal{transform:none}.bal img{animation:none}}
+.bal-h{position:relative}.bal--hello{right:0;bottom:-8px}
+@media (max-width:860px){.bal--s1{bottom:auto;top:calc(var(--nav-h) + 6px);right:14px;--w:46px;z-index:6}.bal--s3{display:none}.bal--hello{top:auto;bottom:0;right:4px;--w:60px}}
+@media (max-width:860px){.bal--s1{top:calc(var(--nav-h) + 30px)}}
