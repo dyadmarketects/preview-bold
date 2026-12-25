@@ -522,7 +522,7 @@
 .phead--art .sh__h{font-size:clamp(2.3rem,4.5vw,5rem);line-height:1}
 .phead__a{position:relative;display:grid;place-items:center;aspect-ratio:1;width:min(100%,560px);margin-inline:auto}
 .phead__d{position:absolute;inset:7%;border-radius:50%;background:rgba(255,255,255,.5)}
-.phead__a img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 26px 26px rgba(20,30,50,.28));animation:pbob 6s ease-in-out infinite alternate}
+.phead__a img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 26px 26px rgba(20,30,50,.28));animation:pbob 6s ease-in-out infinite alternate}
 @keyframes pbob{from{transform:translateY(8px) rotate(-1.5deg)}to{transform:translateY(-10px) rotate(1.5deg)}}
 .phead__ph img{display:block;width:100%;border-radius:22px;transform:rotate(1.5deg);box-shadow:0 34px 60px -34px rgba(60,40,0,.7);aspect-ratio:4/3;object-fit:cover}
 @media (max-width:860px){.phead{padding:calc(var(--nav-h) + 18px) 0 78px}.phead__g{grid-template-columns:1fr;gap:26px}.phead__a{width:min(78%,340px)}}
