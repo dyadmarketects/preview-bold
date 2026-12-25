@@ -2117,3 +2117,5 @@ main{overflow-x:clip}
 @media (max-width:760px){.bp__stage{min-height:850px}.bp__caps{bottom:206px}.bp__side{bottom:70px}.bp aside .btn+.btn{margin-top:0}}
 @media (max-width:760px){.welc__ctas{justify-content:flex-start;align-items:flex-start;padding:0;margin-inline:0}}
 @media (max-width:760px){.portal .hero__ctas{gap:10px;flex-wrap:wrap}.portal .hero__btn{white-space:nowrap;font-size:14.5px;gap:9px;padding-left:17px!important;padding-right:6px!important}.portal .hero__btn .btn__dot{width:30px;height:30px}}
+
+.dock{transition:translate .7s var(--ease),opacity .3s,visibility .3s}.film-on .dock{opacity:0;visibility:hidden;pointer-events:none}
