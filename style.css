@@ -1109,9 +1109,13 @@ body{font-weight:400;letter-spacing:.002em}
 .rev__arch{position:absolute;left:4%;right:6%;bottom:0;top:12%;border-radius:999px 999px 28px 28px;background:var(--red);overflow:hidden;box-shadow:0 40px 60px -30px rgba(120,20,10,.55)}
 .rev__arch::before{content:"";position:absolute;inset:0;background:url(img/grain.png) 0 0/256px;opacity:.4;mix-blend-mode:soft-light}
 .rev__lady{position:absolute;right:-16%;bottom:0;width:178%;max-width:none;transform-origin:70% 100%}
+/* a second copy of the lady, unclipped, so the top of her head pops out over the arch */
+.rev__pop{background:none;overflow:visible;box-shadow:none;pointer-events:none;z-index:2}
+.rev__pop::before{display:none}
+.rev__pop .rev__lady{-webkit-mask-image:linear-gradient(#000 34%,transparent 46%);mask-image:linear-gradient(#000 34%,transparent 46%)}
 .rev__badge{position:absolute;left:-6%;top:6%;z-index:4;display:grid;justify-items:center;gap:4px;width:clamp(140px,13vw,180px);aspect-ratio:1;align-content:center;border-radius:50%;background:var(--ink);color:#fff;transform:rotate(-8deg);box-shadow:0 20px 30px -14px rgba(0,0,0,.45)}
 .rev__badge b{font:800 clamp(40px,3.6vw,54px)/.9 var(--sans);letter-spacing:-.04em}
-.rev__badge small{font:600 10.5px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.rev__badge small{font:600 10px/1.25 var(--sans);letter-spacing:.08em;text-transform:uppercase;opacity:.85;max-width:72%;text-align:center}
 .rev__stars,.rq__stars{color:var(--yellow);letter-spacing:2px;font-size:17px;line-height:1}
 .rev__note{left:-2%;right:auto;top:auto;bottom:-21%;transform:rotate(-5deg);color:var(--ink)}
 .rev__copy .lede{margin-top:20px;max-width:34em}
@@ -1152,7 +1156,7 @@ body{font-weight:400;letter-spacing:.002em}
   .rev__note{bottom:-24%}
   .rev__badge{width:104px;left:-5%;top:-2%}
   .rev__badge b{font-size:34px}
-  .rev__badge small{font-size:8px}
+  .rev__badge small{font-size:7.5px;letter-spacing:.05em;max-width:74%}
   .rev__art{margin-bottom:70px}
   .rev{padding:110px 0 96px}
   .rq{flex-basis:80vw}
