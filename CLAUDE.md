@@ -1,0 +1,32 @@
+# Kyle Henry Dental & Wellness website (preview-bold)
+
+This repo is the full site. Until launch it is a preview at https://dyadmarketects.github.io/preview-bold/
+and https://kylehenrydental.com shows the coming soon page from the `dyadmarketects/holding-page` repo.
+
+## "Go live"
+
+When Vince says to go live (in any wording: "go live", "launch the site", "flip the switch"), do all of this
+straight away without asking again:
+
+1. **Free the domain from the holding page.** In `dyadmarketects/holding-page` (attach it if needed),
+   delete the `CNAME` file, commit ("Hand kylehenrydental.com to the live site") and push.
+2. **Flip the switch here.** In this repo run `python3 tools/go-live.py --check`, then `python3 tools/go-live.py`.
+   It takes the preview `noindex, nofollow` tag off every real page, points the 404 page at `/`,
+   writes `CNAME` (kylehenrydental.com) and updates the README. Forwarding pages at the old flat
+   addresses keep their `noindex,follow` tag on purpose. Commit ("Go live on kylehenrydental.com") and push.
+3. **Check it.** Run `python3 tools/go-live.py --check` again: it must report 0 files to change.
+   Confirm no page except the forwarding pages has a robots noindex tag.
+4. **Hand Vince the last steps that need his accounts**, in one short list:
+   - GitHub, preview-bold repo, Settings > Pages: custom domain shows kylehenrydental.com and
+     "Enforce HTTPS" is ticked (the certificate can take up to an hour). Offer to do it in his Chrome.
+   - Google Search Console: submit https://kylehenrydental.com/sitemap.xml and request indexing
+     for the homepage and the main pages (his standing rule: new pages get submitted for indexing).
+   - Remove the old preview link from anywhere it was shared.
+
+Expect a few minutes where the domain shows a GitHub 404 while it moves between repos.
+
+## Standing rules for this site
+- This file is public (GitHub Pages serves it), so keep client-confidential details out of it.
+- Pages are nested under their parent topic (e.g. /surgical-dentistry/tooth-extractions/). New pages
+  follow the same pattern and get added to `sitemap.xml`.
+- Bump the `?v=` cache strings on CSS/JS/images you change.
