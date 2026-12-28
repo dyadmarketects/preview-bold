@@ -1,6 +1,7 @@
 /* KHDW · inner pages. Loads after style.css and reuses its palette, type, tears, buttons and cards. */
 .sub{--fam:#9AF0D3;--fam-2:#2ACAD0;--fam-ink:#243254;--spot:#EF4748;--glow-c:#FAC217}
 .sub--restorative{--fam:#FAC217;--fam-2:#EF4748;--glow-c:#fff}
+.sub--fmr{--fam:#2ACAD0;--fam-2:#FAC217;--glow-c:#FAC217}
 .sub--gum{--fam:#FFD9D3;--fam-2:#EF4748;--glow-c:#9AF0D3}
 .sub--comfort{--fam:#243254;--fam-2:#2ACAD0;--fam-ink:#F7FBFA;--spot:#9AF0D3;--glow-c:#FAC217}
 .sub--practice{--fam:#6DE0D3;--fam-2:#FAC217;--glow-c:#FAC217}
@@ -692,3 +693,11 @@
 .faq__more{margin:26px 0 0;font:500 17px/1.5 var(--sans)}
 .faq__more .link{font-weight:700;margin:8px 16px 0 0}
 .cmp__lede{max-width:46ch;margin:18px 0 14px;font:500 clamp(17px,1.4vw,20px)/1.5 var(--sans)}
+
+.more__g--6{grid-template-columns:repeat(3,1fr)}
+@media (max-width:1100px){.more__g--6{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.more__g--6{grid-template-columns:1fr}}
+
+.sub--fmr .land .say__a{width:clamp(280px,30vw,460px);height:clamp(280px,30vw,460px);right:calc(3% + clamp(25px,3.5vw,50px))}
+.sub--comfort .sh .byline{color:rgba(255,255,255,.86)}
+.sub--fmr .sh--photo{--wash:42,202,208}

@@ -1470,6 +1470,8 @@ body{font-weight:400;letter-spacing:.002em}
 .welc__ppl{position:absolute;left:-7.1%;top:-2.72%;width:128.64%;height:auto;max-width:none}
 .welc__cut{top:10.678%}
 .welc__collage{position:absolute;left:calc(var(--ox) + 190 * var(--u));bottom:calc(-14 * var(--u));width:calc(880 * var(--u))}
+.welc__collage{aspect-ratio:1392/611}  /* the office photo was taken out; the box keeps the sun where it was */
+@media (max-width:760px){.welx__collage{aspect-ratio:1392/420}}
 .welc__store{position:relative;z-index:3;display:block;width:100%;height:auto;max-width:none;filter:drop-shadow(0 22px 22px rgba(60,0,6,.42)) drop-shadow(0 3px 3px rgba(60,0,6,.3));transform-origin:50% 100%}
 .welc__lot{position:absolute;z-index:1;inset:0;pointer-events:none}
 .welc__sun{position:absolute;left:62%;top:-36%;width:36%;aspect-ratio:1;border-radius:50%;background:var(--kh-yellow) url(img/tex-paper.jpg) 0 0/300px;background-blend-mode:multiply;box-shadow:0 18px 30px -12px rgba(60,0,6,.45)}
@@ -1501,7 +1503,7 @@ body{font-weight:400;letter-spacing:.002em}
   .welc__copy .welc__body,.welc > .welc__collage{display:none}
   .welc__art{position:relative;left:auto;top:auto;flex:1;display:flex;align-items:center;width:auto;min-height:0}
   .welc__frame{flex:none;width:166vw;margin-left:-38vw}
-  .welx{display:block;position:relative;padding:4px 0 90px;overflow-x:clip}
+  .welx{display:block;position:relative;padding:4px 0 56px;overflow-x:clip}.welx__collage{display:none}
   .welx__body{margin:0}
   .welx__body p{font-size:16px}
   .welx__body .welc__lead{font-size:20px}
@@ -1918,7 +1920,7 @@ body{font-weight:400;letter-spacing:.002em}
 }
 
 /* ===== Welcome: a slightly smaller tear and team ===== */
-@media (min-width:761px){.welc__art{width:calc(1000 * var(--u));left:calc(var(--ox) + 26 * var(--u));top:calc(158 * var(--u))}}
+@media (min-width:761px){.welc__art{width:calc(1000 * var(--u));left:calc(var(--ox) + 26 * var(--u));top:calc(236 * var(--u))}}
 @media (max-width:760px){.welc__frame{width:154vw;margin-left:-32vw}}
 
 /* ===== Blueprint: each step has its own colour ===== */
@@ -2164,3 +2166,32 @@ main{overflow-x:clip}
 .svcs .wcard__art{margin-top:62px}
 @media (max-width:640px){.svcs .wcard__art{max-width:326px;min-height:240px;margin-top:70px}}
 .flaps{pointer-events:none}
+
+/* request form: hidden spam trap, and the thank-you that replaces the fields after sending */
+.form__hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.form.is-sent > :not(.form__done):not(.form__joy){display:none!important}
+.form__done{display:grid;gap:12px;align-content:start}
+.form__done:focus{outline:none}
+.form__done h3{margin:0}
+.form__done p{margin:0;font-size:16px;line-height:1.55}
+.form__done-call a{font-weight:700;text-decoration:underline;white-space:nowrap}
+.form__again{justify-self:start;margin-top:6px}
+
+/* full-mouth reconstruction: its own service (teal) */
+.fc--full-mouth-reconstruction,[data-svc="full-mouth-reconstruction"]{--f:#2ACAD0;--ft:#243254}
+.wcard--5{--cb:#2ACAD0;--ct:var(--ink);--cbh:#243254;--cth:#fff;--rc:rgba(255,255,255,.45)}
+.mgs{grid-template-columns:repeat(5,1fr);gap:0 22px}
+@media (min-width:1301px){.wrap.svcs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:1181px) and (max-width:1300px){.wrap.svcs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* the welcome line now sits inside the page heading (keeps the city in the H1) */
+.hero__title .hero__kicker{display:table;font:600 12px/1 var(--sans);letter-spacing:.22em;margin:0 0 26px -4px;font-variation-settings:normal}
+@media (max-width:760px){.hero__title .hero__kicker{font-size:10.5px;letter-spacing:.16em;margin-bottom:18px;line-height:1.35;white-space:normal}}
+
+/* round 2 audit fixes */
+@media (min-width:1301px){.wcard__qa-x{display:none}.wcard__qa{padding:0 14px}.wcard__title{font-size:clamp(1.3rem,1.65vw,1.75rem)}}
+@media (min-width:1181px) and (max-width:1300px){.wrap.svcs{grid-template-columns:repeat(6,minmax(0,1fr))}.wrap.svcs>.wcard{grid-column:span 2}.wrap.svcs>.wcard:nth-child(4){grid-column:2 / span 2}}
+@media (min-width:641px) and (max-width:1180px){.wrap.svcs{grid-template-columns:repeat(4,minmax(0,1fr))}.wrap.svcs>.wcard{grid-column:span 2}.wrap.svcs>.wcard:nth-child(5){grid-column:2 / span 2}}
+.mgs .mg__h[aria-current]{color:var(--ft)!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.mgs .mg__h{min-height:146px;justify-content:space-between}
+@media (min-width:761px){.welc > .welc__collage{left:calc(var(--ox) + 690 * var(--u));bottom:auto;top:calc(170 * var(--u));width:calc(400 * var(--u));aspect-ratio:1}.welc > .welc__collage .welc__sun{left:0;top:0;width:100%}.welc__art{top:calc(270 * var(--u))}}

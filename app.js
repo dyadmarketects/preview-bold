@@ -354,8 +354,8 @@
     .fromTo('.welc__tear', { scale: .18, rotation: -14, autoAlpha: 0 }, { scale: 1, rotation: 0, autoAlpha: 1, duration: 1, ease: 'back.out(1.3)' }, .15)
     .fromTo('.welc .welc__ppl', { yPercent: 55 }, { yPercent: 0, duration: 1.1, ease: 'back.out(1.35)' }, .75)
     .fromTo('.welc .welc__body > *', { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .8, stagger: .1 }, .45)
-    .fromTo('.welc .welc__sun', { scale: 0 }, { scale: 1, duration: .9, ease: 'back.out(1.6)' }, .7)
-    .fromTo('.welc .welc__store', { y: 160, scale: .6, rotation: -7, autoAlpha: 0 }, { y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: 1.1, ease: 'back.out(1.5)' }, .85);
+    .fromTo('.welc .welc__sun', { scale: 0 }, { scale: 1, duration: .9, ease: 'back.out(1.6)' }, .7);
+
   if (reduced) welTl.progress(1);
   let sceneOn = false, dvOn = false;
   const dvTl = gsap.timeline({ paused: true });
@@ -433,8 +433,8 @@
   // phones: the rest of the welcome copy + storefront, just below the tear
   if ($('.welx')) gsap.timeline({ scrollTrigger: { trigger: '.welx', start: 'top 85%', toggleActions: 'play none none none' }, defaults: { ease: 'power3.out' } })
     .fromTo('.welx__body > *', { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .8, stagger: .1 }, 0)
-    .fromTo('.welx .welc__sun', { scale: 0 }, { scale: 1, duration: .9, ease: 'back.out(1.6)' }, .3)
-    .fromTo('.welx .welc__store', { y: 140, scale: .6, rotation: -7, autoAlpha: 0 }, { y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: 1.1, ease: 'back.out(1.5)' }, .45);
+    .fromTo('.welx .welc__sun', { scale: 0 }, { scale: 1, duration: .9, ease: 'back.out(1.6)' }, .3);
+
 
   // "Scroll to tear in" lands just after the tear has opened onto the welcome
   const hs = $('.hero__scroll');
@@ -466,6 +466,7 @@
     const flip = $('.flip'); document.body.appendChild(flip);   // above every section's stacking
     const fcard = $('.flip__card', flip), front = $('.flip__front', flip), back = $('.flip__back', flip), body = $('.qa__body', back), bg = $('.flip__bg', flip);
     back.setAttribute('data-lenis-prevent', '');
+    back.addEventListener('click', e => { const l = e.target.closest('a[href]'); if (l && src) try { sessionStorage.setItem('khCard', JSON.stringify({ i: cards.indexOf(src), t: Date.now() })); } catch (_) {} });
     let ftl = null, src = null, lastFocus = null;
     function openCard(i) {
       if (open) return; open = true;
@@ -475,7 +476,7 @@
       Object.assign(fcard.style, { left: fl + 'px', top: ft + 'px', width: fw + 'px', height: tallH + 'px' });   // laid out once at its final size, so nothing shifts under the pointer
       const w = document.createElement('div'); w.className = src.className.replace('is-press', '') + ' wcard--flip'; w.removeAttribute('style');
       const f = inn.cloneNode(true); f.style.cssText = `width:${cw}px;height:${ch}px;transform:scale(${fw / cw},${tallH / ch});transition:none`; w.appendChild(f); front.replaceChildren(w);
-      body.replaceChildren($('#qa-' + i).content.cloneNode(true)); back.setAttribute('aria-labelledby', 'qa-title-' + i); back.scrollTop = 0;
+      const qi = src.dataset.i || i; body.replaceChildren($('#qa-' + qi).content.cloneNode(true)); back.setAttribute('aria-labelledby', 'qa-title-' + qi); back.scrollTop = 0;
       flip.classList.remove('is-flat', 'is-back'); flip.hidden = false; doc.classList.add('flip-open'); if (lenis) lenis.stop(); src.style.visibility = 'hidden';
       const q = reduced ? .01 : 1;
       ftl = gsap.timeline({ onComplete: () => flip.classList.add('is-flat') })
@@ -494,6 +495,12 @@
     }
     flip.addEventListener('click', e => { if (e.target === bg && performance.now() - busy < 700) return; if (e.target === bg || e.target.closest('.qa__x, .qa__back')) closeCard(); });
     addEventListener('keydown', e => { if (e.key === 'Escape' && open) closeCard(); });
+    (() => {   // came back with the Back button and the page wasn't kept in memory: services section, card open again
+      let k = null; try { k = JSON.parse(sessionStorage.getItem('khCard') || 'null'); sessionStorage.removeItem('khCard'); } catch (_) {}
+      const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (!k || !nav || nav.type !== 'back_forward' || Date.now() - k.t > 36e5 || !cards[k.i]) return;
+      window.__backToCare = () => { toCare(); setTimeout(() => { toCare(); openCard(k.i); }, 700); };
+    })();
   })();
 
   /* ================= 3 · TREATMENTS ================= */
@@ -798,8 +805,14 @@
   if (hasGsap) { ScrollTrigger.sort(); ScrollTrigger.refresh(); }
 
   let touched = false; ['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, () => { touched = true; }, { passive: true, once: true }));
-  window.addEventListener('load', () => { if (!touched) { window.scrollTo(0, 0); if (lenis) lenis.scrollTo(0, { immediate: true }); } ScrollTrigger.refresh(); });
-  window.addEventListener('pageshow', e => { if (e.persisted) { window.scrollTo(0, 0); if (lenis) lenis.scrollTo(0, { immediate: true }); } });
+  window.addEventListener('load', () => { if (window.__backToCare) { ScrollTrigger.refresh(); window.__backToCare(); return; } if (!touched) { window.scrollTo(0, 0); if (lenis) lenis.scrollTo(0, { immediate: true }); } ScrollTrigger.refresh(); });
+  /* back from a page opened inside a service card: land on the services section (the card stays open), not the hero */
+  const toCare = () => { const c = $('#care'); if (c) window.__seek(c.getBoundingClientRect().top + window.scrollY - 60); };
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    if (doc.classList.contains('flip-open')) { if (lenis) lenis.start(); toCare(); if (lenis) lenis.stop(); return; }
+    window.scrollTo(0, 0); if (lenis) lenis.scrollTo(0, { immediate: true });
+  });
 
   /* arriving from an inner page's link: go to that section once the page has its full height */
   if (window.__go) addEventListener('load', () => setTimeout(() => {

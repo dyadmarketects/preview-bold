@@ -14,17 +14,19 @@ const showStill = () => {
   if (still || live) return; const host = document.querySelector('.sh__m'), slug = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).pop(); if (!host || !slug) return;
   still = new Image(); still.className = 'm3still'; still.alt = ''; still.src = new URL('./img/still/' + slug + '.webp', import.meta.url).href; host.append(still);
 };
+const gpuOK = () => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2', { failIfMajorPerformanceCaveat: true }) || c.getContext('webgl', { failIfMajorPerformanceCaveat: true }); if (!g) return false; const e = g.getExtension('WEBGL_debug_renderer_info'), r = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; const x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); return !/swiftshader|llvmpipe|lavapipe|softpipe|software|basic render|microsoft basic|warp/i.test(r); } catch (e) { return false; } };
 const plain = async () => (await import('./vendor/meshopt-plain.js')).MeshoptDecoder;
 const wait = !!(fl && 'wait' in fl.dataset); // the model lives below a photo hero: fetch it when it is getting close, land it when it is in view
 const near = () => new Promise(r => { if (!wait) return r(); const o = new IntersectionObserver(e => { if (e[0].isIntersecting) { o.disconnect(); r(); } }, { rootMargin: '900px 0px' }); o.observe(fl); });
-if (layer) { painted().then(near).then(async () => { T = await import('./vendor/three-bundle.js'); noWasm = !T.MeshoptDecoder.supported; setTimeout(showStill, 3500); return start(); }).catch(e => { note('stopped: ' + (e && e.message || e)); showStill(); }); }
+if (layer) { painted().then(near).then(async () => { if (!/[?&]soft3d/.test(location.search) && !gpuOK()) { note('no graphics card for 3D here, showing a picture'); return showStill(); } T = await import('./vendor/three-bundle.js'); noWasm = !T.MeshoptDecoder.supported; setTimeout(showStill, 3500); return start(); }).catch(e => { note('stopped: ' + (e && e.message || e)); showStill(); }); }
 
 async function start() {
-  let R; try { R = new T.WebGLRenderer({ alpha: true, antialias: true }); } catch (e) { note('this browser has 3D graphics (WebGL) turned off, showing a picture'); showStill(); return; }
-  R.domElement.addEventListener('webglcontextlost', () => { live = false; note('the graphics card dropped the page, showing a picture'); showStill(); });
+  let dead = false;
+  let R; try { R = new T.WebGLRenderer({ alpha: true, antialias: (devicePixelRatio || 1) < 1.5, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !/[?&]soft3d/.test(location.search) }); } catch (e) { note('this browser has 3D graphics (WebGL) turned off or slow, showing a picture'); showStill(); return; }
+  R.domElement.addEventListener('webglcontextlost', () => { if (dead) return; live = false; note('the graphics card dropped the page, showing a picture'); showStill(); });
   R.domElement.addEventListener('webglcontextrestored', () => { live = true; note('3D running'); if (still) { still.remove(); still = null; } });
   const kind = fl.dataset.model, build = fl.dataset.build || 'plain', tilt = (fl.dataset.tilt || '.16,-.45,.08').split(',').map(Number), big = +(fl.dataset.size || 1);
-  R.setPixelRatio(Math.min(devicePixelRatio || 1, mob() ? 1.5 : 1.6));
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, mob() ? 1.5 : 1.25));
   R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.06; R.localClippingEnabled = true;
   R.domElement.setAttribute('aria-hidden', 'true'); layer.append(R.domElement);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, .1, 60); cam.position.z = 10;
@@ -142,6 +144,8 @@ async function start() {
     R.render(scene, cam);
   };
   window.__draw = draw;
+  /* compile the shaders off the main thread where the browser can (KHR_parallel_shader_compile), so the first frame does not lock the page */
+  const tc = performance.now(); try { if (R.compileAsync) await R.compileAsync(scene, cam); } catch (e) {} window.__t3d = { compile: Math.round(performance.now() - tc) };
   /* once it has landed, look at the actual pixels: if nothing is there, the picture takes over */
   let checked = false;
   const verify = () => {
@@ -150,7 +154,10 @@ async function start() {
     const d = x.getImageData(0, 0, 64, 40).data; let n = 0; for (let q = 3; q < d.length; q += 4) if (d[q] > 40) n++;
     if (n < 4) { live = false; note('3D ran but drew nothing, showing a picture'); showStill(); } else note('3D running and visible' + (noWasm ? ' (security mode)' : ''));
   };
-  const loop = () => { if (!window.__hold) requestAnimationFrame(loop); if (on && !document.hidden) { draw(); if (!live && !checked) { live = true; if (still) { const o = still; still = null; o.classList.add('bye'); setTimeout(() => o.remove(), 500); } } if (!RM || !checked) verify(); } }; loop();
+  /* watchdog: if frames come slower than ~12 a second for a second or two, stop the 3D for good and show the picture */
+  let last = 0, n = 0, sum = 0, worst = 0; document.addEventListener('visibilitychange', () => { last = 0; });
+  const bail = m => { dead = true; live = false; window.__t3d && (window.__t3d.bail = n); try { R.setAnimationLoop(null); R.dispose(); R.forceContextLoss(); } catch (e) {} R.domElement.remove(); note(m); showStill(); };
+  const loop = ts => { if (dead) return; if (!window.__hold) requestAnimationFrame(loop); if (on && !document.hidden) { if (last && ts - last < 4000) { const d = ts - last; n++; sum += d; worst = Math.max(worst, d); if (n > 2 && d > 700 || n >= 15 && sum / n > 85) return bail('3D too slow on this computer, showing a picture'); if (n >= 15) { n = 0; sum = 0; worst = 0; } } last = ts; draw(); if (!live && !checked) { live = true; if (still) { const o = still; still = null; o.classList.add('bye'); setTimeout(() => o.remove(), 500); } } if (!RM || !checked) verify(); } else last = 0; }; requestAnimationFrame(loop);
 }
 
 /* see-through mint plastic with a real spool of floss turning inside it */

@@ -1,9 +1,11 @@
 /* KHDW · shared by every page: service menus and the request form */
 (() => {
-  /* ---- CONNECT THE FORM HERE AT LAUNCH ----
-     Paste the address of the practice's (HIPAA-ready) form service between the quotes.
-     Every form on the site uses it. While it is empty, forms say plainly that nothing was sent. */
-  const ENDPOINT = '';
+  /* Website requests go to the office inbox (FormSubmit). The office follows up by phone or email. */
+  const ENDPOINT = 'https://formsubmit.co/ajax/office@kylehenrydental.com';
+  const REPLY = 'Thank you for reaching out to Kyle Henry Dental & Wellness. We received your request, and a member of Dr. Henry\u2019s team will get back to you during office hours to learn what you\u2019re hoping for and find a time for your visit.\n\nOur hours are Monday to Wednesday, 7:30 am to 4:30 pm, and Thursday, 7:30 am to 3 pm. If you\u2019re in pain or would like to talk sooner, please call us at (505) 268-0046.\n\nPlease don\u2019t reply with private medical details. We\u2019ll talk those through with you directly.\n\nKyle Henry Dental & Wellness\n1109 Cardenas Dr NE, Albuquerque, NM 87110\nkylehenrydental.com';
+  /* TEST-CC-START: copies of each request for testing, until Jan 1, 2027 (go-live removes this block) */
+  const TEST_CC = Date.now() < Date.parse('2027-01-01T00:00:00-07:00') ? atob('ZHlhZG1hcmtldGVjdHNAZ21haWwuY29t') : '';
+  /* TEST-CC-END */
 
   /* ---- menus ---- */
   const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -77,7 +79,7 @@
     e.preventDefault();
     const msg = f.querySelector('.form__msg'), btn = f.querySelector('[type=submit]');
     const say = t => { msg.innerHTML = t; msg.hidden = false; msg.focus({ preventScroll: true }); };
-    const call = 'Please call us at <a href="tel:+15052682741">(505) 268-2741</a>.';
+    const call = 'Please call us at <a href="tel:+15052680046">(505) 268-0046</a>.';
     f.querySelectorAll('[aria-invalid]').forEach(i => i.removeAttribute('aria-invalid'));
     const bad = [...f.elements].filter(i => i.willValidate && !i.checkValidity());
     if (bad.length) {
@@ -85,13 +87,21 @@
       say(bad.some(i => i.name === 'email' && i.value) ? 'That email address doesn’t look complete. Could you check it?' : 'Please add your name and email so we can reply.');
       bad[0].focus(); return;
     }
-    if (!ENDPOINT) return say('This is a preview of the new website, so your request was not sent. ' + call);
-    btn.disabled = true;
+    if (f.elements._honey && f.elements._honey.value) return;   // a bot filled the hidden field
+    btn.disabled = true; f.setAttribute('aria-busy', 'true');
+    const d = Object.fromEntries(new FormData(f)); delete d._honey;
+    Object.assign(d, { _subject: 'Website request: ' + (d.interest || 'A visit') + ' (' + (d.name || '') + ')', _template: 'table', _captcha: 'false', _autoresponse: REPLY });
+    if (typeof TEST_CC !== 'undefined' && TEST_CC) d._cc = TEST_CC;
     try {
-      const r = await fetch(ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f) });
-      if (!r.ok) throw 0;
-      f.reset(); say('Thank you. We have your request and will be in touch soon.');
+      const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) !== 'true') throw 0;
+      const first = (d.name || '').trim().split(/\s+/)[0];
+      const done = document.createElement('div'); done.className = 'form__done'; done.setAttribute('role', 'status'); done.tabIndex = -1;
+      done.innerHTML = '<h3>Thank you' + (first ? ', ' + first.replace(/[<>&"]/g, '') : '') + '.</h3><p>We have your request, and a member of Dr. Henry’s team will get back to you during office hours. A confirmation is on its way to your email. If you don’t see it, check your spam folder.</p><p class="form__done-call">In pain, or prefer to talk now? ' + call.replace('Please call us at ', 'Call ') + '</p><button class="btn btn--line form__again" type="button">Send another request</button>';
+      f.reset(); msg.hidden = true; f.classList.add('is-sent'); f.insertBefore(done, f.firstChild); done.focus({ preventScroll: false });
+      done.querySelector('.form__again').addEventListener('click', () => { done.remove(); f.classList.remove('is-sent'); const n = f.querySelector('input:not([type=hidden]):not([name=_honey])'); if (n) n.focus(); });
     } catch (_) { say('Sorry, that didn’t go through. ' + call); }
-    btn.disabled = false;
+    btn.disabled = false; f.removeAttribute('aria-busy');
   }));
 })();

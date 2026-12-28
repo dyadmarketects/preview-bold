@@ -2,6 +2,9 @@
    the Wellness Blueprint tooth and the surgical-room implant. Canvas is sized to its host only. */
 /* fetched only after the page has painted, so phones get the hero first (both 3D scenes live further down) */
 await new Promise(r => { if (document.readyState === 'complete') return r(); addEventListener('load', r, { once: true }); setTimeout(r, 4000); });
+// computers with no real graphics chip (Remote Desktop, virtual machines, blocked drivers) draw 3D in software and lock the page: keep the still picture there
+const gpuOK = () => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2', { failIfMajorPerformanceCaveat: true }) || c.getContext('webgl', { failIfMajorPerformanceCaveat: true }); if (!g) return false; const e = g.getExtension('WEBGL_debug_renderer_info'), r = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; const x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); return !/swiftshader|llvmpipe|lavapipe|softpipe|software|basic render|microsoft basic|warp/i.test(r); } catch (e) { return false; } };
+if (!/[?&]soft3d/.test(location.search) && !gpuOK()) await new Promise(() => {}); // stop here quietly: the still picture stays
 const THREE = await import('./vendor/three-bundle.js');
 // browsers in a locked-down security mode (Edge) have no WebAssembly: use the plain JavaScript decoder there
 const MD = THREE.MeshoptDecoder.supported ? THREE.MeshoptDecoder : (await import('./vendor/meshopt-plain.js')).MeshoptDecoder;
@@ -21,7 +24,7 @@ function init() {
   if (R) return;
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMob(), powerPreference: 'default' });
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMob(), powerPreference: 'default', failIfMajorPerformanceCaveat: !/[?&]soft3d/.test(location.search) });
   } catch (e) { return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isMob() ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;

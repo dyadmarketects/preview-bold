@@ -10,6 +10,7 @@ What it does (safe to run more than once):
      and so does /follow-us/ ("noindex, follow") until the social profiles exist.
   2. Points the 404 page at the domain root instead of /preview-bold/.
   3. Writes the CNAME file so GitHub Pages serves this repo at kylehenrydental.com.
+     Also removes the test copies (CC) from the contact form in site.js.
   4. Updates the README launch note.
 The holding page repo (dyadmarketects/holding-page) must give up the domain first:
 delete its CNAME file and push, then run this and push. See CLAUDE.md.
@@ -33,6 +34,14 @@ for f in sorted(glob.glob('**/*.html', recursive=True)):
         changed.append(f)
         if not CHECK:
             open(f, 'w', encoding='utf-8').write(n)
+
+# the contact form copied test addresses until launch: take that block out
+sj = open('site.js', encoding='utf-8').read()
+sj2 = re.sub(r'  /\* TEST-CC-START.*?TEST-CC-END \*/\n', '', sj, flags=re.S)
+if sj2 != sj:
+    changed.append('site.js')
+    if not CHECK:
+        open('site.js', 'w', encoding='utf-8').write(sj2)
 
 cname = 'kylehenrydental.com\n'
 if not os.path.exists('CNAME') or open('CNAME').read() != cname:
