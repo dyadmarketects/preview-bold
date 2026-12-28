@@ -72,7 +72,7 @@
     .to(S, { intro: 1, duration: 1.7, ease: 'expo.out' }, .3)
     .from(hw, { opacity: 0, y: 46, x: i => (i % 2 ? 26 : -26), filter: 'blur(16px)', duration: 1.05, ease: 'expo.out', stagger: .085, clearProps: clear }, .15)
     .from('.crumb', { opacity: 0, y: -14, duration: .6 }, .2)
-    .from('.sh__lede, .sh .row-ctas', { opacity: 0, y: 26, filter: 'blur(8px)', duration: .9, ease: 'expo.out', stagger: .12, clearProps: clear }, .75)
+    .from('.sh__lede, .sh .row-ctas, .sh .byline', { opacity: 0, y: 26, filter: 'blur(8px)', duration: .9, ease: 'expo.out', stagger: .12, clearProps: clear }, .75)
     .from('.sh .cut', { opacity: 0, scale: .2, rotate: i => (i % 2 ? 50 : -50), y: 60, duration: 1.05, ease: 'back.out(1.7)', stagger: .13 }, .8)
     .from('.sh .cloudy', { opacity: 0, x: 90, duration: 1.4, ease: 'expo.out', stagger: .15 }, .6)
     .from('.sh .note', { opacity: 0, scale: .6, duration: .5, ease: 'back.out(2)' }, 1.6);
