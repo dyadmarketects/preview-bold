@@ -88,12 +88,12 @@
     const sw = parseFloat(getComputedStyle(p[0]).strokeWidth) || 6;
     let t = .9;
     p.forEach((el, i) => {
-      const d = i ? .82 : 1.15;
-      gsap.set(el, { strokeDashoffset: 1, opacity: 0 });
+      const d = i ? .58 : .8;
+      gsap.set(el, { strokeDashoffset: i ? -1 : 1, opacity: 0 });   // top line left to right, bottom line right to left
       tl.set(el, { opacity: 1 }, t)
         .fromTo(el, { strokeWidth: sw * .5 }, { strokeWidth: sw, duration: d * .45, ease: 'sine.out', autoRound: false }, t)
         .to(el, { strokeDashoffset: 0, duration: d, ease: hand(i ? 1.15 : 1.25), autoRound: false }, t);
-      t += d + .22;
+      t += d + .14;
     });
   });
 
