@@ -77,20 +77,23 @@
     .from('.sh .cloudy', { opacity: 0, x: 90, duration: 1.4, ease: 'expo.out', stagger: .15 }, .6)
     .from('.sh .note', { opacity: 0, scale: .6, duration: .5, ease: 'back.out(2)' }, 1.6);
 
-  /* the pen: each scribble is drawn the way a hand draws it. The pen touches down,
-     the line speeds up and eases off as it lands, the pen lifts and comes back
-     for a quicker second pass. Pressure builds a little at the start of each stroke. */
+  /* the pen: each scribble is drawn the way a hand draws it. A pen stroke starts slowly
+     as the pen bites, speeds up through the middle and settles as it lands (a minimum-jerk
+     curve, nudged so the start is the slow part). Then the pen lifts, travels back and
+     makes a slightly quicker second pass. Pressure builds over the first part of each stroke. */
+  const mj = t => t * t * t * (t * (6 * t - 15) + 10);
+  const hand = k => t => mj(Math.pow(t, k));
   $$('.sh .scrib, .lineup .scrib').forEach(svg => {
     const p = svg.querySelectorAll('path');
     const sw = parseFloat(getComputedStyle(p[0]).strokeWidth) || 6;
     let t = .9;
     p.forEach((el, i) => {
-      const d = i ? .36 : .58;                       // second pass is shorter and quicker
+      const d = i ? .82 : 1.15;
       gsap.set(el, { strokeDashoffset: 1, opacity: 0 });
       tl.set(el, { opacity: 1 }, t)
-        .fromTo(el, { strokeWidth: sw * .55 }, { strokeWidth: sw, duration: .22, ease: 'power1.out' }, t)
-        .to(el, { strokeDashoffset: 0, duration: d, ease: i ? 'power3.out' : 'power2.out' }, t + .04);
-      t += d + .16;                                  // pen lift and travel back
+        .fromTo(el, { strokeWidth: sw * .5 }, { strokeWidth: sw, duration: d * .45, ease: 'sine.out', autoRound: false }, t)
+        .to(el, { strokeDashoffset: 0, duration: d, ease: hand(i ? 1.15 : 1.25), autoRound: false }, t);
+      t += d + .22;
     });
   });
 

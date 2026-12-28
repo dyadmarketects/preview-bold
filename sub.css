@@ -485,8 +485,8 @@
 .lineup__p img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 22px rgba(20,30,50,.28));animation:rise .95s cubic-bezier(.2,1.25,.4,1) both;animation-delay:calc(.25s + var(--i)*.13s)}
 .lineup__p{transform-origin:50% 100%;transform:scale(var(--s,1))}
 .lineup__p:hover{transform:scale(calc(var(--s,1) * 1.05))}
-/* Shawna's photo is framed wider, so she reads smaller than the others: give her more room */
-.lineup__p[href="#shawna"]{flex-grow:1.16}
+/* Shawna: sized so her sign matches the others' signs (they're all the same size in real life) */
+.lineup__p[href="#shawna"]{flex-grow:1.03}
 .lineup__p:focus-visible{outline:4px solid #243254;outline-offset:-6px}
 @keyframes rise{from{transform:translateY(105%)}}
 .lineup + .tear::before,.lineup + .tear::after{z-index:8}
@@ -497,7 +497,7 @@
   .lineup__p{margin-inline:-6px}
   .lineup__p:nth-child(-n+2){margin-bottom:-17vw}
   .lineup__p:nth-child(n+3){position:relative;z-index:2}
-  .lineup__p[href="#shawna"]{--s:1.14}
+  .lineup__p[href="#shawna"]{--s:1.02}
   .lineup__sun{width:150vw;bottom:-50vw}
 }
 @media (prefers-reduced-motion:reduce){.lineup__p img{animation:none}}
