@@ -310,8 +310,9 @@
       .from('.portal [data-hero-in]', { y: 24, opacity: 0, duration: 1.1, stagger: .1 }, .45)
       // the underline is written like a pen stroke: a long sweep, a breath, then the shorter second pass
       .fromTo('.scrib--hero path', { strokeDashoffset: 1, autoAlpha: 0 }, { autoAlpha: 1, duration: .01 }, .95)
-      .fromTo('.scrib--hero .scrib__a', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: reduced ? .01 : .95, ease: 'sine.inOut' }, .95)
-      .fromTo('.scrib--hero .scrib__b', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: reduced ? .01 : .7, ease: 'sine.inOut' }, 2.02)
+      .fromTo('.scrib--hero path', { strokeWidth: 3.3 }, { strokeWidth: 6, duration: reduced ? .01 : .22, ease: 'power1.out', stagger: reduced ? 0 : .78 }, .95)
+      .fromTo('.scrib--hero .scrib__a', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: reduced ? .01 : .62, ease: 'power2.out' }, .99)
+      .fromTo('.scrib--hero .scrib__b', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: reduced ? .01 : .38, ease: 'power3.out' }, 1.77)
       .from('.note--hero > *', { opacity: 0, scale: .6, rotation: -14, duration: .9, ease: 'back.out(2)', stagger: .12 }, 1.3);
   };
   const wait = doc.classList.contains('intro') ? 380 : 0;

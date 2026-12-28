@@ -72,11 +72,28 @@
     .to(S, { intro: 1, duration: 1.7, ease: 'expo.out' }, .3)
     .from(hw, { opacity: 0, y: 46, x: i => (i % 2 ? 26 : -26), filter: 'blur(16px)', duration: 1.05, ease: 'expo.out', stagger: .085, clearProps: clear }, .15)
     .from('.crumb', { opacity: 0, y: -14, duration: .6 }, .2)
-    .to('.sh .scrib path', { strokeDashoffset: 0, duration: .8, ease: 'power2.inOut', stagger: .18 }, .85)
     .from('.sh__lede, .sh .row-ctas', { opacity: 0, y: 26, filter: 'blur(8px)', duration: .9, ease: 'expo.out', stagger: .12, clearProps: clear }, .75)
     .from('.sh .cut', { opacity: 0, scale: .2, rotate: i => (i % 2 ? 50 : -50), y: 60, duration: 1.05, ease: 'back.out(1.7)', stagger: .13 }, .8)
     .from('.sh .cloudy', { opacity: 0, x: 90, duration: 1.4, ease: 'expo.out', stagger: .15 }, .6)
     .from('.sh .note', { opacity: 0, scale: .6, duration: .5, ease: 'back.out(2)' }, 1.6);
+
+  /* the pen: each scribble is drawn the way a hand draws it. The pen touches down,
+     the line speeds up and eases off as it lands, the pen lifts and comes back
+     for a quicker second pass. Pressure builds a little at the start of each stroke. */
+  $$('.sh .scrib, .lineup .scrib').forEach(svg => {
+    const p = svg.querySelectorAll('path');
+    const sw = parseFloat(getComputedStyle(p[0]).strokeWidth) || 6;
+    let t = .9;
+    p.forEach((el, i) => {
+      const d = i ? .36 : .58;                       // second pass is shorter and quicker
+      gsap.set(el, { strokeDashoffset: 1, opacity: 0 });
+      tl.set(el, { opacity: 1 }, t)
+        .fromTo(el, { strokeWidth: sw * .55 }, { strokeWidth: sw, duration: .22, ease: 'power1.out' }, t)
+        .to(el, { strokeDashoffset: 0, duration: d, ease: i ? 'power3.out' : 'power2.out' }, t + .04);
+      t += d + .16;                                  // pen lift and travel back
+    });
+  });
+
 
   /* photo hero: comes into focus, then drifts slower than the page */
   const ph = $('.sh__photo img');
