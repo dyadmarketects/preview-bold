@@ -310,10 +310,10 @@
       .from('.portal [data-hero-in]', { y: 24, opacity: 0, duration: 1.1, stagger: .1 }, .45)
       // the underline is written like a pen stroke: a long sweep, a breath, then the shorter second pass
       .fromTo('.scrib--hero .scrib__a', { strokeDashoffset: 1, autoAlpha: 0 }, { autoAlpha: 1, duration: .01 }, .95)
-      .fromTo('.scrib--hero .scrib__b', { strokeDashoffset: -1, autoAlpha: 0 }, { autoAlpha: 1, duration: .01 }, 1.89)
-      .fromTo('.scrib--hero path', { strokeWidth: 3 }, { strokeWidth: 6, duration: reduced ? .01 : .5, ease: 'sine.out', stagger: reduced ? 0 : .94, autoRound: false }, .95)
-      .fromTo('.scrib--hero .scrib__a', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: reduced ? .01 : .8, ease: t => { t = Math.pow(t, 1.25); return t * t * t * (t * (6 * t - 15) + 10); }, autoRound: false }, .95)
-      .fromTo('.scrib--hero .scrib__b', { strokeDashoffset: -1 }, { strokeDashoffset: 0, duration: reduced ? .01 : .58, ease: t => { t = Math.pow(t, 1.15); return t * t * t * (t * (6 * t - 15) + 10); }, autoRound: false }, 1.89)
+      .fromTo('.scrib--hero .scrib__b', { strokeDashoffset: -1, autoAlpha: 0 }, { autoAlpha: 1, duration: .01 }, 1.7)
+      .fromTo('.scrib--hero path', { strokeWidth: 3 }, { strokeWidth: 6, duration: reduced ? .01 : .5, ease: 'sine.out', stagger: reduced ? 0 : .75, autoRound: false }, .95)
+      .fromTo('.scrib--hero .scrib__a', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: reduced ? .01 : .64, ease: t => { t = Math.pow(t, 1.25); return t * t * t * (t * (6 * t - 15) + 10); }, autoRound: false }, .95)
+      .fromTo('.scrib--hero .scrib__b', { strokeDashoffset: -1 }, { strokeDashoffset: 0, duration: reduced ? .01 : .46, ease: t => { t = Math.pow(t, 1.15); return t * t * t * (t * (6 * t - 15) + 10); }, autoRound: false }, 1.7)
       .from('.note--hero > *', { opacity: 0, scale: .6, rotation: -14, duration: .9, ease: 'back.out(2)', stagger: .12 }, 1.3);
   };
   const wait = doc.classList.contains('intro') ? 380 : 0;
