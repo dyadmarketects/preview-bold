@@ -1,21 +1,23 @@
 /* KHDW · inner pages: one 3D model that spins out of the hero, travels down behind the cards and settles behind the statement */
-import * as T from './vendor/three-bundle.js';
+/* 3D is fetched only after the page has painted, so phones see the hero (and its still picture) first */
+let T, noWasm = false;
+const painted = () => new Promise(r => { if (document.readyState === 'complete') return r(); addEventListener('load', r, { once: true }); setTimeout(r, 4000); });
 const fl = document.querySelector('[data-model]'), layer = fl && fl.querySelector('.fl__gl');
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, S = window.__SUB || { intro: 1 };
 const mob = () => innerWidth < 861, base = new URL('./assets/', import.meta.url);
 const cl = v => Math.max(0, Math.min(1, v)), ez = v => v * v * (3 - 2 * v), mix = (a, b, k) => a + (b - a) * k;
 /* never leave the hero empty: a picture of the model stands in when 3D is blocked, fails or is slow (Edge security mode, graphics acceleration off, old PCs) */
-let still = null, live = false, why = 'loading';
+let still = document.querySelector('.sh__m .m3still'), live = false, why = 'loading';
+const fromStill = !!still; // the picture is already up: the 3D takes over in place instead of flying in again
 const note = m => { why = m; document.documentElement.dataset.model3d = m; if (/[?&]check3d/.test(location.search)) { let b = document.getElementById('c3d'); if (!b) { b = document.createElement('div'); b.id = 'c3d'; b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:999;max-width:90vw;padding:12px 16px;border-radius:12px;background:#243254;color:#fff;font:500 15px/1.4 sans-serif'; document.body.append(b); } b.textContent = '3D check: ' + m; } };
 const showStill = () => {
   if (still || live) return; const host = document.querySelector('.sh__m'), slug = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).pop(); if (!host || !slug) return;
   still = new Image(); still.className = 'm3still'; still.alt = ''; still.src = new URL('./img/still/' + slug + '.webp', import.meta.url).href; host.append(still);
 };
 const plain = async () => (await import('./vendor/meshopt-plain.js')).MeshoptDecoder;
-const noWasm = !T.MeshoptDecoder.supported;
 const wait = !!(fl && 'wait' in fl.dataset); // the model lives below a photo hero: fetch it when it is getting close, land it when it is in view
 const near = () => new Promise(r => { if (!wait) return r(); const o = new IntersectionObserver(e => { if (e[0].isIntersecting) { o.disconnect(); r(); } }, { rootMargin: '900px 0px' }); o.observe(fl); });
-if (layer) { near().then(() => { setTimeout(showStill, 3500); return start(); }).catch(e => { note('stopped: ' + (e && e.message || e)); showStill(); }); }
+if (layer) { painted().then(near).then(async () => { T = await import('./vendor/three-bundle.js'); noWasm = !T.MeshoptDecoder.supported; setTimeout(showStill, 3500); return start(); }).catch(e => { note('stopped: ' + (e && e.message || e)); showStill(); }); }
 
 async function start() {
   let R; try { R = new T.WebGLRenderer({ alpha: true, antialias: true }); } catch (e) { note('this browser has 3D graphics (WebGL) turned off, showing a picture'); showStill(); return; }
@@ -100,12 +102,12 @@ async function start() {
   const spin = kind === 'floss' ? floss(unit) : null;
   rig.add(unit);
   const A = document.querySelector('.sh__m') || document.querySelector('.sh__art'), B = document.querySelector('.say__a');
-  const born = { t: 0 }; let W = 0, H = 0, sx = 0, sy = 0, mx = 0, my = 0; const t0 = performance.now();
+  const born = { t: 0 }; let seen = 0; let W = 0, H = 0, sx = 0, sy = 0, mx = 0, my = 0; const t0 = performance.now();
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
   let on = true; new IntersectionObserver(e => { on = e[0].isIntersecting; }).observe(fl);
   layer.classList.add('ready');
   /* the entrance starts when the model is really on screen, however long it took to download */
-  const arrive = () => { if (RM) return 1; const n = window.__now ? window.__now() : performance.now(); if (!born.t) { if (wait && A.getBoundingClientRect().top > innerHeight * .62) return 0; born.t = n + 60; } return cl((n - born.t) / 2300); };
+  const arrive = () => { if (RM || fromStill) { if (!born.t) born.t = performance.now() - 2300; return 1; } const n = window.__now ? window.__now() : performance.now(); if (!born.t) { if (wait && A.getBoundingClientRect().top > innerHeight * .62) return 0; born.t = n + 60; } return cl((n - born.t) / 2300); };
   const back = v => 1 + 2.2 * (v - 1) ** 3 + 1.2 * (v - 1) ** 2, out = v => 1 - (1 - v) ** 4;
   /* face front, turn to show the roll, pause, come back round */
   const turn = t => { const u = (t % 10) / 10, n = Math.floor(t / 10); return (n + (u < .34 ? 0 : u < .5 ? .5 * ez((u - .34) / .16) : u < .78 ? .5 : .5 + .5 * ez((u - .78) / .22))) * Math.PI * 2; };
@@ -135,7 +137,8 @@ async function start() {
     rig.updateMatrixWorld(true);
     clips.forEach(q => q.l.forEach((pl, i) => q.w[i].copy(pl).applyMatrix4(q.h.matrixWorld)));
     const gone = !B || wait ? 0 : cl((innerHeight * .42 - (b.top + b.height / 2)) / (innerHeight * .3));
-    R.domElement.style.opacity = (cl(I * 5) * mix(1, wait || parts.cap || parts.drop ? 1 : .62, k) * (1 - gone) * (mob() ? 1 - .72 * Math.sin(k * Math.PI) ** .7 : 1)).toFixed(3);
+    if (!seen) seen = now;
+    R.domElement.style.opacity = (cl(I * 5) * (fromStill && !RM ? ez(cl((now - seen) / 700)) : 1) * mix(1, wait || parts.cap || parts.drop ? 1 : .62, k) * (1 - gone) * (mob() ? 1 - .72 * Math.sin(k * Math.PI) ** .7 : 1)).toFixed(3);
     R.render(scene, cam);
   };
   window.__draw = draw;

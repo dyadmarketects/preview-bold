@@ -332,6 +332,8 @@
 /* picture of the model, used when a browser cannot run 3D. The canvas crop is 1.6x its anchor */
 .m3still{position:absolute;left:-30%;top:-30%;width:160%;max-width:none;height:auto;animation:stillin 1.1s var(--ease) both,bob 6.5s ease-in-out 1.1s infinite;transition:opacity .45s}
 .m3still.bye{opacity:0}
+/* the picture of the model waits for the hero art to come in, then rises into place */
+.sh__art[data-in] .m3still{animation-play-state:paused}
 @keyframes stillin{from{opacity:0;transform:translateY(34%) scale(.4) rotate(14deg)}}
 .rm .m3still{animation:none}
 
@@ -684,3 +686,9 @@
   .cmp tbody td+td,.cmp thead th:nth-child(n+3){border-left:1px solid rgba(36,50,84,.12)}
 }
 @media (max-width:350px){.cmp table,.cmp thead th{font-size:13.5px}.cmp thead th,.cmp tbody td{padding-left:9px;padding-right:4px}}
+/* reviewer line under the hero buttons, longer-version links under FAQs, missing-teeth teaser */
+.sh .byline{margin:26px 0 0;font:500 15px/1.45 var(--sans);color:#243254}
+.sh .byline a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.faq__more{margin:26px 0 0;font:500 17px/1.5 var(--sans)}
+.faq__more .link{font-weight:700;margin:8px 16px 0 0}
+.cmp__lede{max-width:46ch;margin:18px 0 14px;font:500 clamp(17px,1.4vw,20px)/1.5 var(--sans)}

@@ -461,7 +461,7 @@
       c.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' && Math.hypot(e.clientX - x, e.clientY - y) > 10) drop(); });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => c.addEventListener(n, drop));
       c.addEventListener('contextmenu', e => { if (held || c.classList.contains('is-press')) e.preventDefault(); });
-      c.addEventListener('click', () => { drop(); if (!held) openCard(i); held = false; });
+      c.addEventListener('click', e => { drop(); if (e.target.closest('a')) return; if (!held) openCard(i); held = false; });   // the title is a real link to that service's page
     });
     const flip = $('.flip'); document.body.appendChild(flip);   // above every section's stacking
     const fcard = $('.flip__card', flip), front = $('.flip__front', flip), back = $('.flip__back', flip), body = $('.qa__body', back), bg = $('.flip__bg', flip);
@@ -475,7 +475,7 @@
       Object.assign(fcard.style, { left: fl + 'px', top: ft + 'px', width: fw + 'px', height: tallH + 'px' });   // laid out once at its final size, so nothing shifts under the pointer
       const w = document.createElement('div'); w.className = src.className.replace('is-press', '') + ' wcard--flip'; w.removeAttribute('style');
       const f = inn.cloneNode(true); f.style.cssText = `width:${cw}px;height:${ch}px;transform:scale(${fw / cw},${tallH / ch});transition:none`; w.appendChild(f); front.replaceChildren(w);
-      body.replaceChildren($('#qa-' + i).content.cloneNode(true)); back.scrollTop = 0;
+      body.replaceChildren($('#qa-' + i).content.cloneNode(true)); back.setAttribute('aria-labelledby', 'qa-title-' + i); back.scrollTop = 0;
       flip.classList.remove('is-flat', 'is-back'); flip.hidden = false; doc.classList.add('flip-open'); if (lenis) lenis.stop(); src.style.visibility = 'hidden';
       const q = reduced ? .01 : 1;
       ftl = gsap.timeline({ onComplete: () => flip.classList.add('is-flat') })

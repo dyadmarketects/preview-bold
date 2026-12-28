@@ -6,7 +6,8 @@ Run from the repo root:  python3 tools/go-live.py          (makes the changes)
 
 What it does (safe to run more than once):
   1. Takes the preview "noindex, nofollow" tag off every real page so Google can index them.
-     The forwarding pages left at the old flat addresses keep their "noindex,follow" tag on purpose.
+     The forwarding pages left at the old flat addresses keep their "noindex,follow" tag on purpose,
+     and so does /follow-us/ ("noindex, follow") until the social profiles exist.
   2. Points the 404 page at the domain root instead of /preview-bold/.
   3. Writes the CNAME file so GitHub Pages serves this repo at kylehenrydental.com.
   4. Updates the README launch note.
@@ -48,7 +49,16 @@ if open('README.md').read() != readme:
 left = [f for f in glob.glob('**/*.html', recursive=True)
         if 'http-equiv="refresh"' not in open(f, encoding='utf-8').read()
         and PREVIEW_TAG.search(open(f, encoding='utf-8').read())]
+# every page in the sitemap must name its own production address as canonical
+nocanon = []
+for u in re.findall(r'<loc>https://kylehenrydental.com/([^<]*)</loc>', open('sitemap.xml').read()):
+    s = open((u or '') + 'index.html', encoding='utf-8').read()
+    m = re.search(r'<link rel="canonical" href="([^"]+)"', s)
+    if not m or m.group(1) != 'https://kylehenrydental.com/' + u:
+        nocanon.append(u or '/')
 print(('Would change' if CHECK else 'Changed'), len(changed), 'files')
+if nocanon:
+    print('Pages missing a correct canonical tag:', len(nocanon), nocanon[:5])
 for f in changed: print('  ', f)
 if not CHECK:
     print('Pages still carrying the preview noindex tag:', len(left))
