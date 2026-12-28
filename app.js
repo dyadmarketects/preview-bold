@@ -441,6 +441,8 @@
   if (hs) hs.addEventListener('click', e => { e.preventDefault(); const st = ptl.scrollTrigger; const y = st.start + (st.end - st.start) * 1; if (lenis) lenis.scrollTo(y, { duration: 1.8 }); else window.scrollTo({ top: y, behavior: 'smooth' }); });
 
   // the dock slides in once the tear has opened, and tucks away at the contact form
+  // the team wall needs the whole screen (the "you next" polaroid sits at the bottom): the dock ducks out there and slides back after
+  if (dock && $('.people')) ScrollTrigger.create({ trigger: '.people', start: 'top 70%', end: 'bottom 30%', refreshPriority: -1, toggleClass: { targets: dock, className: 'away' } });
   if (dock) ScrollTrigger.create({ start: () => { const st = ptl.scrollTrigger; return st.start + (st.end - st.start) * .9; }, endTrigger: '#contact', end: 'top 60%',
     onToggle: s => { dock.classList.toggle('show', s.isActive); if (!s.isActive) { dock.classList.remove('on'); $('.dock-t', dock).setAttribute('aria-expanded', false); } } });
 

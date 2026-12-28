@@ -1519,7 +1519,7 @@ body{font-weight:400;letter-spacing:.002em}
 /* ===== quick-jump dock (from the original site, in the bold palette) ===== */
 .dock{position:fixed;left:50%;bottom:18px;z-index:60;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:rgba(36,50,84,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 20px 50px -16px rgba(16,22,40,.55);translate:-50% 160%;transition:translate .7s var(--ease)}
 .dock.show{translate:-50% 0}
-.menu-open .dock{translate:-50% 160%}
+.menu-open .dock,.dock.show.away{translate:-50% 160%}
 .dock-t{white-space:nowrap;display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;cursor:pointer;padding:0 14px 0 18px;min-height:46px}
 .dock-hand{font:700 25px/1 var(--hand);color:var(--yellow)}
 .dock-t i{width:9px;height:9px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-135deg) translateY(-2px);transition:transform .4s var(--ease)}
