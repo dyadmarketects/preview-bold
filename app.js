@@ -12,10 +12,6 @@
   const sm = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   const KH = window.__KH = { bp: { p: 0, step: 0, turn: 0, glow: 0 }, pano: { p: 0 } };
   if (reduced) doc.classList.add('rm');
-  // the belief section becomes a pinned parallax (landscape, clouds, cards) wherever there is room and motion is welcome
-  const bvQ = window.matchMedia('(min-height: 520px)');
-  const setBvx = () => doc.classList.toggle('bvx', !reduced && hasGsap && bvQ.matches && !!document.querySelector('.bv'));
-  setBvx();
 
   /* ---------------- smooth scroll ---------------- */
   let lenis = null;
@@ -336,12 +332,15 @@
   sceneTl
     .fromTo('.scene__text > .eyebrow, .scene__text > .belief', { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .9 }, 0)
     .fromTo(words, { opacity: .28 }, { opacity: 1, duration: .25, stagger: reduced ? 0 : 1.3 / Math.max(1, words.length), ease: 'power1.out' }, .3)
+    .fromTo('.film', { y: 90, rotation: -2.5, scale: .94, autoAlpha: 0 }, { y: 0, rotation: 0, scale: 1, autoAlpha: 1, duration: 1.1, ease: 'back.out(1.3)' }, .35)
+    .fromTo('.scene__ctas', { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .8 }, .8)
     .fromTo('.cloud--a', { x: 0 }, { x: 120, duration: 16, ease: 'none' }, 0)
     .fromTo('.cloud--b', { x: 0 }, { x: -80, duration: 16, ease: 'none' }, 0);
   landTl
     .fromTo(['.scene__rocks', '.scene__stones'], { autoAlpha: 0, yPercent: 12 }, { autoAlpha: 1, yPercent: 0, duration: .8, stagger: .12 }, 0)
+    .fromTo('.pillars', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: .9 }, .3)
     .fromTo('.walker--scene', { autoAlpha: 0 }, { autoAlpha: 1, duration: .4 }, 0)
-    .fromTo(wk, { p: 0 }, { p: 1, duration: reduced ? .01 : 4.3, ease: 'none', onUpdate: () => { if (!doc.classList.contains('bvx')) placeWalker(wk.p); } }, 0)
+    .fromTo(wk, { p: 0 }, { p: 1, duration: reduced ? .01 : 4.3, ease: 'none', onUpdate: () => placeWalker(wk.p) }, 0)
     .fromTo('.scene__svg--far', { x: 0 }, { x: -30, duration: 4.3, ease: 'none' }, 0);
   if (!reduced) {
     doveFlight(sceneTl, glideDoves[0], 1.2, 9, { x: fx(-.08), y: fy(.2), s: .5 }, { x: fx(1.1), y: fy(.12), s: .62, ease: 'none' }, [.08, .08]);
@@ -430,104 +429,6 @@
     .fromTo('.believe .lyr--hill', { y: 170 }, { y: 0, ease: 'power2.out' }, 0);
   ScrollTrigger.create({ trigger: '.believe', start: 'top 55%', onEnter: () => sceneTl.restart(), onLeaveBack: () => sceneTl.pause(0) });
   ScrollTrigger.create({ trigger: '.scene__land', start: '58% bottom', onEnter: () => landTl.restart(), onLeaveBack: () => landTl.pause(0) });
-
-  /* ================= 1d · BELIEF v3: the stage holds, the land drifts, paper clouds roll up, then the cards turn ================= */
-  const bv = $('.bv');
-  if (bv) {
-    const sceneEl = $('.scene', bv), textEl = $('.scene__text', bv), landEl = $('.scene__land', bv);
-    const far = $('.scene__svg--far', bv), near = $('.scene__svg--near', bv);
-    const onHill = [rocks, stones, walker], bals = $$('.bal', sceneEl), clouds = $$('.cloud', sceneEl);
-    const bankA = $('.bv__bank--a', bv), bankB = $('.bv__bank--b', bv);
-    const deck = $('.bv__deck', bv), dh = $('.bv__h', deck), cardsEl = $('.bv__cards', deck), capsEl = $('.bv__caps', deck), dotsEl = $('.bv__dots', deck);
-    const cards = $$('.bcard', deck), caps = $$('.bv__cap', deck), dots = $$('.bv__dot', deck), arts = cards.map(c => $('.bcard__art', c));
-    const N = cards.length, FB = { A: null, B: null };
-    // the card turns: hold, turn, hold ... (t is the scroll through the pinned stage, 0..1)
-    const C0 = .68, C1 = .985, seg = (C1 - C0) / Math.max(1, N - 1), turn = .62;
-    const cAt = t => { let c = 0; for (let k = 0; k < N - 1; k++) { const a = C0 + k * seg + seg * (1 - turn) / 2; c += sm(a, a + seg * turn, t); } return c; };
-    const tFor = i => i === 0 ? C0 - .02 : Math.min(1, C0 + i * seg - seg * (1 - turn) / 2 + .015);
-    let sd = 3;
-    const r2 = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
-    function bank(svg, W, H, core, rMin, rMax, fill, edgeC, seedN) {
-      sd = seedN; const pad = rMax * 1.1, BH = core + pad * 2, id = 'bvP' + seedN;
-      svg.setAttribute('viewBox', `0 0 ${W} ${BH}`); svg.setAttribute('width', W); svg.setAttribute('height', BH);
-      let back = '', front = '', under = '';
-      // the top edge is two rows of puffs (big behind, smaller in front), lit from above; the body covers their lower halves
-      const row = (yc, dir, rLo, rHi, lift, gap) => { let c = ''; for (let x = -rHi * (.2 + r2() * .5); x < W + rHi; ) { const r = rLo + (rHi - rLo) * Math.pow(r2(), 1.4); c += `<circle cx="${x.toFixed(1)}" cy="${(yc + dir * r * (lift + r2() * .3)).toFixed(1)}" r="${r.toFixed(1)}"/>`; x += r * (gap + r2() * .55); } return c; };
-      back = row(pad, 1, rMin, rMax, .15, .95);
-      front = row(pad + rMax * .3, 1, rMin * .5, rMax * .62, .45, 1.1);
-      under = row(pad + core, -1, rMin, rMax, .3, 1);
-      const top = pad + rMax * .62, body = `<rect x="-20" y="${top.toFixed(1)}" width="${W + 40}" height="${(pad + core - top).toFixed(1)}"/>`;
-      svg.innerHTML = `<defs><linearGradient id="${id}" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".42" stop-color="${fill}"/><stop offset=".78" stop-color="${fill}"/><stop offset="1" stop-color="${edgeC}"/></linearGradient>`
-        + `<linearGradient id="${id}u" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="${fill}"/><stop offset="1" stop-color="${edgeC}"/></linearGradient></defs>`
-        + `<g fill="url(#${id})">${back}${front}</g><g fill="${fill}">${body}</g><g fill="url(#${id}u)">${under}</g>`
-        + `<g fill="url(#paperTex)" style="mix-blend-mode:multiply" opacity=".28">${back}${front}${body}${under}</g>`;
-      return { pad, core, BH };
-    }
-    function buildFog() {
-      if (!doc.classList.contains('bvx')) return;
-      const W = bv.clientWidth, H = $('.bv__stage', bv).clientHeight, mob = W < 761;
-      const hill = getComputedStyle(doc).getPropertyValue('--hill').trim() || '#F4FCF8';
-      FB.H = H; FB.W = W;
-      FB.B = bank(bankB, W, H, H * 1.05, W * (mob ? .12 : .045), W * (mob ? .22 : .095), '#CDEFE6', '#B7E4DA', 11);
-      FB.A = bank(bankA, W, H, H * 1.3, W * (mob ? .14 : .055), W * (mob ? .25 : .11), hill, '#E2EFEB', 29);
-    }
-    const tr = (el, y, x = 0) => { if (el) el.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`; };
-    let lastDot = -1;
-    function render(t) {
-      if (!doc.classList.contains('bvx') || !FB.A) return;
-      const H = FB.H, W = FB.W;
-      // 1 · the landscape: far things drift slowly, near things faster, the words lift away
-      const a = clamp01(t / .56);
-      sceneEl.style.transform = `scale(${(1 + .08 * a).toFixed(4)})`;
-      tr(textEl, -H * .34 * a); textEl.style.opacity = (1 - sm(.12, .55, a)).toFixed(3);
-      tr(far, -H * .03 * a); tr(mountain, -H * .07 * a); tr(near, -H * .12 * a);
-      onHill.forEach(el => tr(el, -H * .12 * a));
-      bals.forEach((b, i) => tr(b, -H * (.3 + i * .12) * a));
-      clouds.forEach((c, i) => tr(c, -H * .18 * a, (i ? -1 : 1) * W * .04 * a));
-      placeWalker(.04 + .62 * sm(0, 1, clamp01(t / .5)));
-      // 2 · two banks of paper cloud roll up from below and carry on past the top
-      const fA = clamp01((t - .2) / (.64 - .2)), fB = clamp01((t - .15) / (.57 - .15));
-      const yA = H - fA * (H + FB.A.BH), yB = H - fB * (H + FB.B.BH);
-      bankA.style.transform = `translate3d(0,${yA.toFixed(1)}px,0)`;
-      bankB.style.transform = `translate3d(0,${yB.toFixed(1)}px,0)`;
-      const covered = yA + FB.A.pad <= 0;
-      sceneEl.style.visibility = covered ? 'hidden' : '';
-      deck.style.visibility = covered ? 'visible' : '';
-      // 3 · the cards rise out of the cloud, then turn one by one
-      const r = sm(.46, .7, t);
-      tr(dh, H * .16 * (1 - r)); tr(cardsEl, H * .1 * (1 - r)); tr(capsEl, H * .07 * (1 - r)); tr(dotsEl, H * .07 * (1 - r));
-      const c = cAt(t), cw = cardsEl.offsetWidth;
-      cards.forEach((el, i) => {
-        let d = i - c; d = ((d % N) + N + N / 2) % N - N / 2;
-        const ad = Math.abs(d), k = Math.min(ad, 1.5);
-        el.style.transform = `translate3d(${(d * cw * .64).toFixed(1)}px,0,${(-k * 120).toFixed(1)}px) rotateY(${(-Math.max(-1.3, Math.min(1.3, d)) * 30).toFixed(2)}deg) scale(${(1 - .12 * k).toFixed(3)})`;
-        el.style.opacity = clamp01((1.48 - ad) / .3).toFixed(3);
-        el.style.zIndex = String(10 - Math.round(ad * 4));
-        el.style.filter = ad > .02 ? `brightness(${(1 - .16 * Math.min(ad, 1)).toFixed(3)})` : '';
-        if (arts[i]) arts[i].style.translate = `${(-d * 9).toFixed(2)}% 0`;
-        if (caps[i]) { caps[i].style.opacity = clamp01(1 - ad * 2.6).toFixed(3); caps[i].style.translate = `0 ${(ad * 14).toFixed(1)}px`; }
-      });
-      const on = Math.round(c) % N;
-      if (on !== lastDot) { lastDot = on; dots.forEach((d, i) => { d.classList.toggle('on', i === on); d.setAttribute('aria-pressed', i === on); }); }
-    }
-    function clearBv() {
-      [sceneEl, textEl, far, mountain, near, deck, dh, cardsEl, capsEl, dotsEl, ...onHill, ...bals, ...clouds, ...cards, ...arts, ...caps].forEach(el => { if (!el) return; el.style.translate = ''; });
-      [sceneEl, deck, ...cards, ...caps].forEach(el => { el.style.transform = ''; el.style.opacity = ''; el.style.visibility = ''; el.style.filter = ''; el.style.zIndex = ''; });
-      textEl.style.opacity = ''; lastDot = -1;
-    }
-    const bvST = ScrollTrigger.create({ trigger: bv, start: 'top top', end: 'bottom bottom', scrub: true,
-      onUpdate: self => render(self.progress), onRefresh: self => { buildFog(); render(self.progress); } });
-    ScrollTrigger.addEventListener('refreshInit', () => { if (!doc.classList.contains('bvx')) clearBv(); });
-    bvQ.addEventListener('change', () => { setBvx(); if (!doc.classList.contains('bvx')) clearBv(); ScrollTrigger.refresh(); });
-    dots.forEach((d, i) => d.addEventListener('click', () => {
-      const y = bvST.start + (bvST.end - bvST.start) * tFor(i);
-      lenis ? lenis.scrollTo(y, { duration: 1.1 }) : window.scrollTo({ top: y, behavior: 'smooth' });
-    }));
-    // the film and the two buttons follow the cards
-    gsap.timeline({ scrollTrigger: { trigger: '.bv__after', start: 'top 82%', toggleActions: 'play none none none' }, defaults: { ease: 'power2.out' } })
-      .fromTo('.bv__after .film', { y: 70, rotation: -2, scale: .95, autoAlpha: 0 }, { y: 0, rotation: 0, scale: 1, autoAlpha: 1, duration: 1.1, ease: 'back.out(1.3)' }, 0)
-      .fromTo('.bv__after .scene__ctas', { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .8 }, .45);
-  }
 
   // phones: the rest of the welcome copy + storefront, just below the tear
   if ($('.welx')) gsap.timeline({ scrollTrigger: { trigger: '.welx', start: 'top 85%', toggleActions: 'play none none none' }, defaults: { ease: 'power3.out' } })
