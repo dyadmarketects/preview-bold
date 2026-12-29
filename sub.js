@@ -47,7 +47,9 @@
   });
   addEventListener('keydown', e => { if (e.key === 'Escape') setDock(false); });
 
-  const S = window.__SUB = { intro: ok ? 0 : 1 };
+  // the head script adds js-late if this file arrives slowly or fails: the page is already showing everything, so skip the intro
+  const late = doc.classList.contains('js-late'); window.__khRun = 1; doc.classList.remove('js-late');
+  const S = window.__SUB = { intro: ok && !late ? 0 : 1 };
   if (!ok) return;
 
   /* split a heading into words without touching its text */
@@ -68,11 +70,10 @@
   const hw = split($('.sh__h'));
   const tl = gsap.timeline({ delay: .1 });
   $$('.sh [data-in]').forEach(e => e.removeAttribute('data-in'));
-  tl.from('.sh__art .tearbox, .sh__art .disc, .sh__art .arch, .sh__art .moon', { scale: .12, rotate: -22, opacity: 0, duration: 1.25, ease: 'back.out(1.35)' }, 0)
-    .to(S, { intro: 1, duration: 1.7, ease: 'expo.out' }, .3)
+  // the paper, the lede and the buttons rise in through CSS (sub.css) so they never wait for this file
+  tl.to(S, { intro: 1, duration: 1.7, ease: 'expo.out' }, .3)
     .from(hw, { opacity: 0, y: 46, x: i => (i % 2 ? 26 : -26), filter: 'blur(16px)', duration: 1.05, ease: 'expo.out', stagger: .085, clearProps: clear }, .15)
     .from('.crumb', { opacity: 0, y: -14, duration: .6 }, .2)
-    .from('.sh__lede, .sh .row-ctas, .sh .byline', { opacity: 0, y: 26, filter: 'blur(8px)', duration: .9, ease: 'expo.out', stagger: .12, clearProps: clear }, .75)
     .from('.sh .cut', { opacity: 0, scale: .2, rotate: i => (i % 2 ? 50 : -50), y: 60, duration: 1.05, ease: 'back.out(1.7)', stagger: .13 }, .8)
     .from('.sh .cloudy', { opacity: 0, x: 90, duration: 1.4, ease: 'expo.out', stagger: .15 }, .6)
     .from('.sh .note', { opacity: 0, scale: .6, duration: .5, ease: 'back.out(2)' }, 1.6);
@@ -96,13 +97,14 @@
       t += d + .11;
     });
   });
+  if (late) tl.progress(1);
 
 
   /* photo hero: comes into focus, then drifts slower than the page */
   const ph = $('.sh__photo img');
   if (ph) {
-    gsap.from(ph, { opacity: 0, scale: 1.06, duration: 1.4, ease: 'expo.out', clearProps: 'opacity' });
-    gsap.from('.sh__sun', { scale: 0, duration: 1.2, delay: .5, ease: 'back.out(1.5)' });
+    if (!late) gsap.from(ph, { scale: 1.06, duration: 1.4, ease: 'expo.out' });   // already on screen from the first paint: it only settles
+    if (!late) gsap.from('.sh__sun', { scale: 0, duration: 1.2, delay: .5, ease: 'back.out(1.5)' });
     gsap.to('.sh__photo', { yPercent: 9, ease: 'none', scrollTrigger: { trigger: '.sh--photo', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to('.sh__sun', { yPercent: -45, ease: 'none', scrollTrigger: { trigger: '.sh--photo', start: 'top top', end: 'bottom top', scrub: true } });
     const st = { trigger: '.mshow__art', start: 'top 72%', once: true };

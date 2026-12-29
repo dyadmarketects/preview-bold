@@ -56,6 +56,8 @@
     b.addEventListener('click', () => {
       $$('[data-film] video').forEach(o => { if (o !== v) o.pause(); });
       if (set) { $$('.films__i.is-on', set).forEach(o => o.classList.remove('is-on')); it.classList.add('is-on'); requestAnimationFrame(() => { const r = f.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight) { const y = r.top + scrollY - Math.max(100, (innerHeight - r.height) / 2); window.__lenis ? window.__lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); } }); }
+      // slow connection or Data Saver: play the smaller 720p file on every screen size (switched only now, so nothing downloads early)
+      if (window.__slow && !v.currentTime) { const s7 = v.querySelector('source[media]'); if (s7 && s7.media) { s7.removeAttribute('media'); v.load(); } }
       f.classList.add('is-on'); v.controls = true; const r = v.play(); if (r && r.catch) r.catch(() => {}); v.focus({ preventScroll: true }); });
     ['play', 'pause', 'ended'].forEach(n => v.addEventListener(n, () => document.documentElement.classList.toggle('film-on', $$('[data-film] video').some(o => !o.paused && !o.ended))));
     v.addEventListener('ended', () => { if (cta) { cta.classList.remove('nudge'); void cta.offsetWidth; cta.classList.add('nudge'); } });
@@ -64,7 +66,7 @@
 
   /* ---- exam light by the form: switches on when you reach it, stays lit, replay or pause any time ---- */
   $$('[data-lamp]').forEach(f => {
-    const v = $('video', f), b = $('.lamp__b', f); let held = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const v = $('video', f), b = $('.lamp__b', f); let held = matchMedia('(prefers-reduced-motion:reduce)').matches || !!window.__slow;   // slow connection: the poster stays until someone presses play
     const ui = () => { const off = v.paused || v.ended; f.classList.toggle('is-off', off); b.setAttribute('aria-label', off ? 'Play the video' : 'Pause the video'); };
     ['play', 'pause', 'ended'].forEach(n => v.addEventListener(n, ui)); ui();
     b.addEventListener('click', () => { if (v.paused || v.ended) { held = false; v.play().catch(() => {}); } else { held = true; v.pause(); } });
@@ -96,6 +98,13 @@
   };
   document.querySelectorAll('[data-form]').forEach(f => {
     const born = Date.now();
+    // our own friendly checks take over from the browser's (without scripts the browser's required-field checks still work)
+    f.setAttribute('novalidate', '');
+    // warm up the connection to the form service as soon as someone starts filling in the form (saves a second or so on a slow phone)
+    f.addEventListener('focusin', () => { if (document.querySelector('link[data-fs]')) return; const l = document.createElement('link'); l.rel = 'preconnect'; l.href = 'https://formsubmit.co'; l.dataset.fs = ''; document.head.append(l); }, { once: true });
+    const sendBtn = f.querySelector('[type=submit]'), sendHTML = sendBtn ? sendBtn.innerHTML : '';
+    // coming back with the browser's Back button: the button reads "Request a visit" again and can be used
+    addEventListener('pageshow', () => { delete f.dataset.busy; if (sendBtn) { sendBtn.innerHTML = sendHTML; sendBtn.removeAttribute('aria-disabled'); } f.removeAttribute('aria-busy'); });
     const fields = ['name', 'phone', 'email'].map(n => f.elements[n]).filter(Boolean);
     fields.forEach(i => {
       const lab = i.closest('label');
@@ -115,6 +124,9 @@
         say(bad.length === 1 ? 'Almost there: please fix the highlighted field.' : 'Almost there: please fix the ' + bad.length + ' highlighted fields.');
         bad[0].focus(); return;
       }
+      // a second tap while a slow connection is still sending would send the request twice
+      if (f.dataset.busy) { e.preventDefault(); return; }
+      f.dataset.busy = '1'; f.setAttribute('aria-busy', 'true');
       // all good: hand the request to the form service, which shows Google's "I'm not a robot" check and then brings the visitor back here
       if (f.elements.phone) f.elements.phone.value = fmtPhone(f.elements.phone.value);
       const flag = Date.now() - born < 2500;
@@ -125,7 +137,7 @@
       set('_template', 'table'); set('_autoresponse', REPLY); set('_next', back.href); set('_url', location.href.split('?')[0]);
       if (typeof TEST_CC !== 'undefined' && TEST_CC) set('_cc', TEST_CC);
       f.action = (typeof TEST_TO !== 'undefined' && TEST_TO) || ENDPOINT; f.method = 'post';
-      const btn = f.querySelector('[type=submit]'); btn.innerHTML = 'Sending…';
+      if (sendBtn) { sendBtn.innerHTML = 'Sending…'; sendBtn.setAttribute('aria-disabled', 'true'); }
     });
     // back from the form service: say thank you where they left off
     if (new URLSearchParams(location.search).get('sent') === '1') {

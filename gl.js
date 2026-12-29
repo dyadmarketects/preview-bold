@@ -5,6 +5,8 @@ await new Promise(r => { if (document.readyState === 'complete') return r(); add
 // computers with no real graphics chip (Remote Desktop, virtual machines, blocked drivers) draw 3D in software and lock the page: keep the still picture there
 const gpuOK = () => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2', { failIfMajorPerformanceCaveat: true }) || c.getContext('webgl', { failIfMajorPerformanceCaveat: true }); if (!g) return false; const e = g.getExtension('WEBGL_debug_renderer_info'), r = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; const x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); return !/swiftshader|llvmpipe|lavapipe|softpipe|software|basic render|microsoft basic|warp/i.test(r); } catch (e) { return false; } };
 if (!/[?&]soft3d/.test(location.search) && !gpuOK()) await new Promise(() => {}); // stop here quietly: the still picture stays
+// slow connection or Data Saver: the 3D library and models are megabytes the visitor did not ask for, so the still picture stays
+if (window.__slow && !/[?&]soft3d/.test(location.search)) await new Promise(() => {});
 const THREE = await import('./vendor/three-bundle.js');
 // browsers in a locked-down security mode (Edge) have no WebAssembly: use the plain JavaScript decoder there
 const MD = THREE.MeshoptDecoder.supported ? THREE.MeshoptDecoder : (await import('./vendor/meshopt-plain.js')).MeshoptDecoder;

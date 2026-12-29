@@ -1,6 +1,7 @@
 /* KHDW · "Bold Motion" · blend motion x live-site bold red look */
 (() => {
   const doc = document.documentElement;
+  const late = doc.classList.contains('js-late');   // this file arrived after the head script's deadline: the hero is already showing as is
   doc.classList.add('js');
   { const w = document.querySelector('.welc'); if (w) w.classList.add('is-ready'); } // the welcome's own animation takes over from here
   const $ = (s, c = document) => c.querySelector(s);
@@ -141,8 +142,8 @@
   line.innerHTML = Array.from(line.childNodes).map(n => n.textContent.trim().split(/\s+/).filter(Boolean)
     .map(w => `<span class="lw${n.nodeType === 1 ? ' lw--em' : ''}" aria-hidden="true">${w}</span>`).join(' ')).filter(Boolean).join(' ');
   const lineWords = $$('.lw', line);
-  const ask = $('.light__ask'); const askText = ask.textContent.trim().replace(/\s+/g, ' '); ask.setAttribute('aria-label', askText);
-  ask.innerHTML = Array.from(ask.childNodes).map(n => n.textContent.trim().split(/\s+/).filter(Boolean)
+  const ask = $('.light__ask'); const askText = ask.textContent.trim().replace(/\s+/g, ' ');
+  ask.innerHTML = '<span class="sr">' + askText + '</span>' + Array.from(ask.childNodes).map(n => n.textContent.trim().split(/\s+/).filter(Boolean)
     .map(w => `<span class="aw${n.nodeType === 1 ? ' aw--em' : ''}" aria-hidden="true">${w}</span>`).join(' ')).filter(Boolean).join(' ');
   const askWords = $$('.aw', ask);
 
@@ -241,6 +242,7 @@
   setStep(0);
 
   if (!hasGsap) {
+    window.__khRun = 1;
     $$('[data-reveal]').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
     words.forEach(w => w.style.opacity = 1);
     return;
@@ -299,12 +301,13 @@
   };
   // intro
   const heroIntro = () => {
+    if (late) { doc.classList.remove('pre'); return; }
     const wasPre = doc.classList.contains('pre') && getComputedStyle($('.portal .hero__title')).visibility === 'hidden'; doc.classList.remove('pre');
     // never hide something the visitor can already see: if the logo has lifted (slow connection), leave the hero as it is
     const ov = $('.lintro'), an = ov && ov.getAnimations ? ov.getAnimations()[0] : null;
     if (doc.classList.contains('intro') ? !an || an.currentTime > 700 : !wasPre) return;
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    tl.fromTo('.portal__zoom .zoom-in', { scale: .4, rotation: -14, autoAlpha: 0 }, { scale: 1, rotation: 0, autoAlpha: 1, duration: reduced ? .01 : 1.8, ease: 'elastic.out(1,.62)' }, 0)
+    tl.fromTo('.portal__zoom .zoom-in', { scale: .4, rotation: -14 }, { scale: 1, rotation: 0, duration: reduced ? .01 : 1.8, ease: 'elastic.out(1,.62)' }, 0)
       .from('.portal .zoom__sun', { scale: 0, duration: 1.2 }, .3)
       .from('.portal .hero__title .w', { yPercent: 115, duration: 1.3, stagger: .08 }, .15)
       .from('.portal [data-hero-in]', { y: 24, opacity: 0, duration: 1.1, stagger: .1 }, .45)
@@ -318,6 +321,7 @@
   };
   const wait = doc.classList.contains('intro') ? 380 : 0;
   Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 450))]).then(() => { const an = $('.lintro') && $('.lintro').getAnimations ? $('.lintro').getAnimations()[0] : null, t = an ? an.currentTime || 0 : 0; setTimeout(heroIntro, Math.max(0, wait - t)); });
+  window.__khRun = 1; doc.classList.remove('js-late');   // hero handled: tell the head script's watchdog
 
   // the tear reveal is the only part tied to the scroll; once the scene is open it plays on its own,
   // and the pin is short so a visitor who keeps scrolling simply moves on to the next section
@@ -393,7 +397,7 @@
   ptl.eventCallback('onUpdate', () => {
     clipInside();
     // the red welcome is shown only from the moment the mouth starts to fade (judged by what's on screen)
-    if (welcEl) welcEl.style.visibility = ptl.time() > .19 ? '' : 'hidden';
+    if (welcEl) welcEl.style.visibility = ptl.time() > .19 ? 'visible' : 'hidden';
     if (refreshing || reduced) return;
     const v = ptl.time();
     // the doves burst out once, on their own clock, however slowly or quickly the page is scrolled
@@ -595,7 +599,7 @@
       // no 3D after a few seconds on screen: switch the still tooth for the pre-rendered spinning one
       const near = (() => { const r1 = care.getBoundingClientRect(), r2 = bp.getBoundingClientRect(); return (r1.bottom > 0 && r1.top < innerHeight) || (r2.bottom > 0 && r2.top < innerHeight); })();
       if (live) { waitT = 0; document.documentElement.classList.remove('no3d'); }
-      else if (near && (waitT += dt) > 2.5) document.documentElement.classList.add('no3d');
+      else if (near && !window.__slow && (waitT += dt) > 2.5) document.documentElement.classList.add('no3d');
       if (!reduced) acc += dt * (shown ? .4 : .22);
       if (!live && hostSpin) setFrame(hostSpin, acc + ((window.__KH && __KH.bp.turn) || 0));
       if (live) return hide();
@@ -627,7 +631,14 @@
   function loadFrames() {
     if (fStarted) return; fStarted = true;
     const order = [0]; for (let i = 1; i < NF; i += 8) order.push(i); for (let i = 1; i < NF; i++) if (!order.includes(i)) order.push(i);
-    order.forEach(i => { const im = new Image(); im.decoding = 'async'; im.onload = () => { frames[i] = im; if (fDrawn < 0 || Math.abs(i - fCur) < Math.abs(fDrawn - fCur)) drawFrame(true); }; im.src = `light/f_${pad(i + 1)}.webp`; });
+    // at most six photos in flight, so the lamp never crowds out the rest of the page; on a slow connection or
+    // with Data Saver only every eighth photo comes down (19 of 145) and the scrub steps between them
+    const want = window.__slow ? order.filter(i => i === 0 || i % 8 === 1) : order;
+    let next = 0;
+    const pull = () => { if (next >= want.length) return; const i = want[next++], im = new Image(); im.decoding = 'async';
+      im.onload = () => { frames[i] = im; if (fDrawn < 0 || Math.abs(i - fCur) < Math.abs(fDrawn - fCur)) drawFrame(true); pull(); };
+      im.onerror = pull; im.src = `light/f_${pad(i + 1)}.webp`; };
+    for (let k = 0; k < 6; k++) pull();
   }
   function sizeCanvas() {
     cvDpr = Math.min(window.devicePixelRatio || 1, isMob() ? 1.5 : 1.75);

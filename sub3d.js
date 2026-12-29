@@ -18,7 +18,8 @@ const gpuOK = () => { try { const c = document.createElement('canvas'), g = c.ge
 const plain = async () => (await import('./vendor/meshopt-plain.js')).MeshoptDecoder;
 const wait = !!(fl && 'wait' in fl.dataset); // the model lives below a photo hero: fetch it when it is getting close, land it when it is in view
 const near = () => new Promise(r => { if (!wait) return r(); const o = new IntersectionObserver(e => { if (e[0].isIntersecting) { o.disconnect(); r(); } }, { rootMargin: '900px 0px' }); o.observe(fl); });
-if (layer) { painted().then(near).then(async () => { if (!/[?&]soft3d/.test(location.search) && !gpuOK()) { note('no graphics card for 3D here, showing a picture'); return showStill(); } T = await import('./vendor/three-bundle.js'); noWasm = !T.MeshoptDecoder.supported; setTimeout(showStill, 3500); return start(); }).catch(e => { note('stopped: ' + (e && e.message || e)); showStill(); }); }
+if (layer && window.__slow && !/[?&]soft3d/.test(location.search)) showStill(); // a slow connection gets the picture at once, not after the page finishes
+if (layer) { painted().then(near).then(async () => { if (!/[?&]soft3d/.test(location.search) && !gpuOK()) { note('no graphics card for 3D here, showing a picture'); return showStill(); } if (window.__slow && !/[?&]soft3d/.test(location.search)) { note('slow connection or Data Saver, showing a picture'); return showStill(); } T = await import('./vendor/three-bundle.js'); noWasm = !T.MeshoptDecoder.supported; setTimeout(showStill, 3500); return start(); }).catch(e => { note('stopped: ' + (e && e.message || e)); showStill(); }); }
 
 async function start() {
   let dead = false;
