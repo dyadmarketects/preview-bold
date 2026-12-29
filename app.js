@@ -440,7 +440,7 @@
     .fromTo('.welx .welc__sun', { scale: 0 }, { scale: 1, duration: .9, ease: 'back.out(1.6)' }, .3);
 
 
-  // "Scroll to tear in" lands just after the tear has opened onto the welcome
+  // "Scroll to open wide" lands just after the tear has opened onto the welcome
   const hs = $('.hero__scroll');
   if (hs) hs.addEventListener('click', e => { e.preventDefault(); const st = ptl.scrollTrigger; const y = st.start + (st.end - st.start) * 1; if (lenis) lenis.scrollTo(y, { duration: 1.8 }); else window.scrollTo({ top: y, behavior: 'smooth' }); });
 

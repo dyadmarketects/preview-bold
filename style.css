@@ -1343,7 +1343,7 @@ body{font-weight:400;letter-spacing:.002em}
     top:calc(max(calc(var(--sy) + 440px * var(--k)), calc(var(--nav-h) + 14px + 310px * var(--k))) - 360.6px * var(--k))}
   .note--hero{display:flex!important;font-size:max(22px, calc(36px * var(--k)));left:calc(var(--sx) + 878px * var(--k));top:calc(max(calc(var(--sy) + 440px * var(--k)), calc(var(--nav-h) + 14px + 310px * var(--k))) + 290px * var(--k))}
   .note--hero svg{width:max(58px, calc(104px * var(--k)))}
-  .portal .hero__scroll{display:flex!important;left:calc(var(--sx) + 697px * var(--k));bottom:calc(var(--sy) + 30px * var(--k));transform:none}
+  .portal .hero__scroll{display:flex!important;left:50%;bottom:calc(var(--sy) + 30px * var(--k));transform:translateX(-50%)}
   .portal .hero__tag{display:flex!important;right:calc(var(--sx) + 60px * var(--k));bottom:calc(var(--sy) + 26px * var(--k));font-size:max(11px, calc(15px * var(--k)));padding:calc(14px * var(--k)) calc(22px * var(--k))}
 }
 @media (max-width:760px){
