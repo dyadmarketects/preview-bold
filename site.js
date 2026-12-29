@@ -1,11 +1,11 @@
 /* KHDW · shared by every page: service menus and the request form */
 (() => {
   /* Website requests go to the office inbox (FormSubmit). The office follows up by phone or email. */
-  const ENDPOINT = 'https://formsubmit.co/ajax/office@kylehenrydental.com';
+  const ENDPOINT = 'https://formsubmit.co/office@kylehenrydental.com';
   const REPLY = 'Thank you for reaching out to Kyle Henry Dental & Wellness. We received your request, and a member of Dr. Henry\u2019s team will get back to you during office hours to learn what you\u2019re hoping for and find a time for your visit.\n\nOur hours are Monday to Wednesday, 7:30 am to 4:30 pm, and Thursday, 7:30 am to 3 pm. If you\u2019re in pain or would like to talk sooner, please call us at (505) 268-0046.\n\nPlease don\u2019t reply with private medical details. We\u2019ll talk those through with you directly.\n\nKyle Henry Dental & Wellness\n1109 Cardenas Dr NE, Albuquerque, NM 87110\nkylehenrydental.com';
   /* TEST-CC-START: until launch (Jan 1, 2027) requests go only to the DYAD test inbox, copied to Karen. go-live removes this block. */
   const TESTING = Date.now() < Date.parse('2027-01-01T00:00:00-07:00');
-  const TEST_TO = TESTING ? 'https://formsubmit.co/ajax/' + atob('ZHlhZG1hcmtldGVjdHNAZ21haWwuY29t') : '';
+  const TEST_TO = TESTING ? 'https://formsubmit.co/' + atob('ZHlhZG1hcmtldGVjdHNAZ21haWwuY29t') : '';
   const TEST_CC = TESTING ? atob('a2FyZW5nQHNhbmNoZXpoZW5yeWRlbnRhbC5jb20=') : '';
   /* TEST-CC-END */
 
@@ -96,7 +96,7 @@
   };
   document.querySelectorAll('[data-form]').forEach(f => {
     const born = Date.now();
-    const fields = ['name', 'phone', 'email', 'human'].map(n => f.elements[n]).filter(Boolean);
+    const fields = ['name', 'phone', 'email'].map(n => f.elements[n]).filter(Boolean);
     fields.forEach(i => {
       const lab = i.closest('label');
       if (lab && i.type !== 'checkbox' && !lab.querySelector('.req') && lab.firstChild.nodeType === 3) { const t = document.createElement('span'); t.textContent = lab.firstChild.textContent; t.insertAdjacentHTML('beforeend', '<span class="req" aria-hidden="true"> *</span>'); lab.firstChild.replaceWith(t); }
@@ -106,36 +106,39 @@
     if (f.elements.phone) f.elements.phone.addEventListener('blur', e => { const p = e.target; if (p.value) p.value = fmtPhone(p.value); });
     const note = document.createElement('p'); note.className = 'form__req'; note.innerHTML = '<span class="req">*</span> Required'; f.querySelector('h3, h2') ? f.querySelector('h3, h2').after(note) : f.prepend(note);
 
-    f.addEventListener('submit', async e => {
-      e.preventDefault();
-      const msg = f.querySelector('.form__msg'), btn = f.querySelector('[type=submit]');
+    f.addEventListener('submit', e => {
+      const msg = f.querySelector('.form__msg');
       const say = t => { msg.innerHTML = t; msg.hidden = false; msg.focus({ preventScroll: true }); };
-      const call = 'Please call us at <a href="tel:+15052680046">(505) 268-0046</a>.';
       const bad = fields.filter(i => { const t = why(i); mark(i, t); return !!t; });
       if (bad.length) {
+        e.preventDefault();
         say(bad.length === 1 ? 'Almost there: please fix the highlighted field.' : 'Almost there: please fix the ' + bad.length + ' highlighted fields.');
         bad[0].focus(); return;
       }
-      // never drop a request silently: anything that looks automated still goes through, flagged for the office
-      const flag = (f.elements._honey && f.elements._honey.value) || Date.now() - born < 2500;
+      // all good: hand the request to the form service, which shows Google's "I'm not a robot" check and then brings the visitor back here
       if (f.elements.phone) f.elements.phone.value = fmtPhone(f.elements.phone.value);
-      btn.disabled = true; f.setAttribute('aria-busy', 'true');
-      const d = Object.fromEntries(new FormData(f)); delete d._honey; delete d.human; const label = btn.innerHTML; btn.innerHTML = 'Sending…';
-      Object.assign(d, { _subject: (flag ? '[Check: possible spam] ' : '') + 'Website request: ' + (d.interest || 'A visit') + ' (' + (d.name || '') + ')', _template: 'table', _captcha: 'false', _autoresponse: REPLY });
-      if (typeof TEST_CC !== 'undefined' && TEST_CC) d._cc = TEST_CC;
-      const to = (typeof TEST_TO !== 'undefined' && TEST_TO) || ENDPOINT;
-      try {
-        const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 20000);
-        const r = await fetch(to, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d), signal: ac.signal }); clearTimeout(tm);
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok || String(j.success) !== 'true') { if (j.message) console.warn('Form service:', j.message); window.__formWhy = r.status + ' ' + (j.message || ''); throw /activat/i.test(j.message || '') ? 'activate' : 0; }
-        const first = (d.name || '').trim().split(/\s+/)[0];
-        const done = document.createElement('div'); done.className = 'form__done'; done.setAttribute('role', 'status'); done.tabIndex = -1;
-        done.innerHTML = '<h3>Thank you' + (first ? ', ' + first.replace(/[<>&"]/g, '') : '') + '.</h3><p>We have your request, and a member of Dr. Henry’s team will get back to you during office hours. A confirmation is on its way to your email. If you don’t see it, check your spam folder.</p><p class="form__done-call">In pain, or prefer to talk now? ' + call.replace('Please call us at ', 'Call ') + '</p><button class="btn btn--line form__again" type="button">Send another request</button>';
-        f.reset(); msg.hidden = true; f.classList.add('is-sent'); f.insertBefore(done, f.firstChild); done.focus({ preventScroll: false });
-        done.querySelector('.form__again').addEventListener('click', () => { done.remove(); f.classList.remove('is-sent'); const n = f.elements.name; if (n) n.focus(); });
-      } catch (x) { console.warn('Form not sent', x); say(x === 'activate' ? 'This form is waiting for a one-time activation. Look for an “Activate Form” email from FormSubmit in the receiving inbox, click it, then send this again.' : 'Sorry, that didn’t go through. ' + call + ((typeof TESTING !== 'undefined' && TESTING) ? ' <small>(test info: ' + String(window.__formWhy || x).replace(/[<>&]/g, '') + ')</small>' : '')); }
-      btn.innerHTML = label; btn.disabled = false; f.removeAttribute('aria-busy');
+      const flag = Date.now() - born < 2500;
+      const set = (n, v) => { let i = f.querySelector('input[type=hidden][name="' + n + '"]'); if (!i) { i = document.createElement('input'); i.type = 'hidden'; i.name = n; f.append(i); } i.value = v; };
+      const back = new URL(location.href); back.hash = ''; back.searchParams.set('sent', '1');
+      if (f.id) back.hash = f.id; else { const s = f.closest('section[id]'); if (s) back.hash = s.id; }
+      set('_subject', (flag ? '[Check: possible spam] ' : '') + 'Website request: ' + (f.elements.interest ? f.elements.interest.value : 'A visit') + ' (' + f.elements.name.value.trim() + ')');
+      set('_template', 'table'); set('_autoresponse', REPLY); set('_next', back.href); set('_url', location.href.split('?')[0]);
+      if (typeof TEST_CC !== 'undefined' && TEST_CC) set('_cc', TEST_CC);
+      f.action = (typeof TEST_TO !== 'undefined' && TEST_TO) || ENDPOINT; f.method = 'post';
+      const btn = f.querySelector('[type=submit]'); btn.innerHTML = 'Sending…';
     });
+    // back from the form service: say thank you where they left off
+    if (new URLSearchParams(location.search).get('sent') === '1') {
+      const target = (location.hash && (document.querySelector(location.hash + '[data-form]') || document.querySelector(location.hash + ' [data-form]'))) || f;
+      if (target === f) {
+        const call = '<a href="tel:+15052680046">(505) 268-0046</a>';
+        const done = document.createElement('div'); done.className = 'form__done'; done.setAttribute('role', 'status'); done.tabIndex = -1;
+        done.innerHTML = '<h3>Thank you.</h3><p>We have your request, and a member of Dr. Henry’s team will get back to you during office hours. A confirmation is on its way to your email. If you don’t see it, check your spam folder.</p><p class="form__done-call">In pain, or prefer to talk now? Call ' + call + '.</p><button class="btn btn--line form__again" type="button">Send another request</button>';
+        f.classList.add('is-sent'); f.insertBefore(done, f.firstChild);
+        const u = new URL(location.href); u.searchParams.delete('sent'); history.replaceState(null, '', u.pathname + u.search + u.hash);
+        setTimeout(() => { done.scrollIntoView({ block: 'center' }); done.focus({ preventScroll: true }); }, 400);
+        done.querySelector('.form__again').addEventListener('click', () => { done.remove(); f.classList.remove('is-sent'); const n = f.elements.name; if (n) n.focus(); });
+      }
+    }
   });
 })();
