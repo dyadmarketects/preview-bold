@@ -22,6 +22,8 @@ straight away without asking again:
    - Google Search Console: submit https://kylehenrydental.com/sitemap.xml and request indexing
      for the homepage and the main pages (his standing rule: new pages get submitted for indexing).
    - Remove the old preview link from anywhere it was shared.
+   - Contact form: from launch, requests go to the office inbox. Send one test request from the live site;
+     the office inbox gets an "Activate Form" email from FormSubmit that must be clicked once.
 
 Expect a few minutes where the domain shows a GitHub 404 while it moves between repos.
 
