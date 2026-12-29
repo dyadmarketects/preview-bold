@@ -688,7 +688,7 @@
 }
 @media (max-width:350px){.cmp table,.cmp thead th{font-size:13.5px}.cmp thead th,.cmp tbody td{padding-left:9px;padding-right:4px}}
 /* reviewer line under the hero buttons, longer-version links under FAQs, missing-teeth teaser */
-.sh .byline{margin:26px 0 0;font:500 15px/1.45 var(--sans);color:#243254}
+.sh .byline{margin:26px 0 0;font:500 15px/1.45 var(--sans);color:inherit;opacity:.92}
 .sh .byline a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .faq__more{margin:26px 0 0;font:500 17px/1.5 var(--sans)}
 .faq__more .link{font-weight:700;margin:8px 16px 0 0}
@@ -699,5 +699,4 @@
 @media (max-width:560px){.more__g--6{grid-template-columns:1fr}}
 
 .sub--fmr .land .say__a{width:clamp(280px,30vw,460px);height:clamp(280px,30vw,460px);right:calc(3% + clamp(25px,3.5vw,50px))}
-.sub--comfort .sh .byline{color:rgba(255,255,255,.86)}
 .sub--fmr .sh--photo{--wash:42,202,208}

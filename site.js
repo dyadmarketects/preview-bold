@@ -4,7 +4,7 @@
   const ENDPOINT = 'https://formsubmit.co/ajax/office@kylehenrydental.com';
   const REPLY = 'Thank you for reaching out to Kyle Henry Dental & Wellness. We received your request, and a member of Dr. Henry\u2019s team will get back to you during office hours to learn what you\u2019re hoping for and find a time for your visit.\n\nOur hours are Monday to Wednesday, 7:30 am to 4:30 pm, and Thursday, 7:30 am to 3 pm. If you\u2019re in pain or would like to talk sooner, please call us at (505) 268-0046.\n\nPlease don\u2019t reply with private medical details. We\u2019ll talk those through with you directly.\n\nKyle Henry Dental & Wellness\n1109 Cardenas Dr NE, Albuquerque, NM 87110\nkylehenrydental.com';
   /* TEST-CC-START: copies of each request for testing, until Jan 1, 2027 (go-live removes this block) */
-  const TEST_CC = Date.now() < Date.parse('2027-01-01T00:00:00-07:00') ? atob('ZHlhZG1hcmtldGVjdHNAZ21haWwuY29t') : '';
+  const TEST_CC = Date.now() < Date.parse('2027-01-01T00:00:00-07:00') ? atob('ZHlhZG1hcmtldGVjdHNAZ21haWwuY29tLGthcmVuZ0BzYW5jaGV6aGVucnlkZW50YWwuY29t') : '';
   /* TEST-CC-END */
 
   /* ---- menus ---- */

@@ -101,9 +101,8 @@
   /* photo hero: comes into focus, then drifts slower than the page */
   const ph = $('.sh__photo img');
   if (ph) {
-    gsap.from(ph, { opacity: 0, scale: 1.1, filter: 'blur(14px)', duration: 1.9, ease: 'expo.out', clearProps: 'filter,opacity' });
+    gsap.from(ph, { opacity: 0, scale: 1.06, duration: 1.4, ease: 'expo.out', clearProps: 'opacity' });
     gsap.from('.sh__sun', { scale: 0, duration: 1.2, delay: .5, ease: 'back.out(1.5)' });
-    gsap.from('.sh--photo .note path', { strokeDasharray: 120, strokeDashoffset: 120, duration: .7, delay: 1.9, stagger: .35, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' });
     gsap.to('.sh__photo', { yPercent: 9, ease: 'none', scrollTrigger: { trigger: '.sh--photo', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to('.sh__sun', { yPercent: -45, ease: 'none', scrollTrigger: { trigger: '.sh--photo', start: 'top top', end: 'bottom top', scrub: true } });
     const st = { trigger: '.mshow__art', start: 'top 72%', once: true };
