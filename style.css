@@ -2168,7 +2168,7 @@ main{overflow-x:clip}
 .flaps{pointer-events:none}
 
 /* request form: hidden spam trap, and the thank-you that replaces the fields after sending */
-.form__hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.form__hp{display:none!important}
 .form.is-sent > :not(.form__done):not(.form__joy){display:none!important}
 .form__done{display:grid;gap:12px;align-content:start}
 .form__done:focus{outline:none}
