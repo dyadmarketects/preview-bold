@@ -128,13 +128,13 @@
         const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 20000);
         const r = await fetch(to, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d), signal: ac.signal }); clearTimeout(tm);
         const j = await r.json().catch(() => ({}));
-        if (!r.ok || String(j.success) !== 'true') { if (j.message) console.warn('Form service:', j.message); throw /activat/i.test(j.message || '') ? 'activate' : 0; }
+        if (!r.ok || String(j.success) !== 'true') { if (j.message) console.warn('Form service:', j.message); window.__formWhy = r.status + ' ' + (j.message || ''); throw /activat/i.test(j.message || '') ? 'activate' : 0; }
         const first = (d.name || '').trim().split(/\s+/)[0];
         const done = document.createElement('div'); done.className = 'form__done'; done.setAttribute('role', 'status'); done.tabIndex = -1;
         done.innerHTML = '<h3>Thank you' + (first ? ', ' + first.replace(/[<>&"]/g, '') : '') + '.</h3><p>We have your request, and a member of Dr. Henry’s team will get back to you during office hours. A confirmation is on its way to your email. If you don’t see it, check your spam folder.</p><p class="form__done-call">In pain, or prefer to talk now? ' + call.replace('Please call us at ', 'Call ') + '</p><button class="btn btn--line form__again" type="button">Send another request</button>';
         f.reset(); msg.hidden = true; f.classList.add('is-sent'); f.insertBefore(done, f.firstChild); done.focus({ preventScroll: false });
         done.querySelector('.form__again').addEventListener('click', () => { done.remove(); f.classList.remove('is-sent'); const n = f.elements.name; if (n) n.focus(); });
-      } catch (x) { console.warn('Form not sent', x); say(x === 'activate' ? 'This form is waiting for a one-time activation. Look for an “Activate Form” email from FormSubmit in the receiving inbox, click it, then send this again.' : 'Sorry, that didn’t go through. ' + call); }
+      } catch (x) { console.warn('Form not sent', x); say(x === 'activate' ? 'This form is waiting for a one-time activation. Look for an “Activate Form” email from FormSubmit in the receiving inbox, click it, then send this again.' : 'Sorry, that didn’t go through. ' + call + ((typeof TESTING !== 'undefined' && TESTING) ? ' <small>(test info: ' + String(window.__formWhy || x).replace(/[<>&]/g, '') + ')</small>' : '')); }
       btn.innerHTML = label; btn.disabled = false; f.removeAttribute('aria-busy');
     });
   });
