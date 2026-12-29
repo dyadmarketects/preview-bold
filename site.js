@@ -3,8 +3,10 @@
   /* Website requests go to the office inbox (FormSubmit). The office follows up by phone or email. */
   const ENDPOINT = 'https://formsubmit.co/ajax/office@kylehenrydental.com';
   const REPLY = 'Thank you for reaching out to Kyle Henry Dental & Wellness. We received your request, and a member of Dr. Henry\u2019s team will get back to you during office hours to learn what you\u2019re hoping for and find a time for your visit.\n\nOur hours are Monday to Wednesday, 7:30 am to 4:30 pm, and Thursday, 7:30 am to 3 pm. If you\u2019re in pain or would like to talk sooner, please call us at (505) 268-0046.\n\nPlease don\u2019t reply with private medical details. We\u2019ll talk those through with you directly.\n\nKyle Henry Dental & Wellness\n1109 Cardenas Dr NE, Albuquerque, NM 87110\nkylehenrydental.com';
-  /* TEST-CC-START: copies of each request for testing, until Jan 1, 2027 (go-live removes this block) */
-  const TEST_CC = Date.now() < Date.parse('2027-01-01T00:00:00-07:00') ? atob('ZHlhZG1hcmtldGVjdHNAZ21haWwuY29tLGthcmVuZ0BzYW5jaGV6aGVucnlkZW50YWwuY29t') : '';
+  /* TEST-CC-START: until launch (Jan 1, 2027) requests go only to the DYAD test inbox, copied to Karen. go-live removes this block. */
+  const TESTING = Date.now() < Date.parse('2027-01-01T00:00:00-07:00');
+  const TEST_TO = TESTING ? 'https://formsubmit.co/ajax/' + atob('ZHlhZG1hcmtldGVjdHNAZ21haWwuY29t') : '';
+  const TEST_CC = TESTING ? atob('a2FyZW5nQHNhbmNoZXpoZW5yeWRlbnRhbC5jb20=') : '';
   /* TEST-CC-END */
 
   /* ---- menus ---- */
@@ -75,33 +77,64 @@
     if (B.length && !calm) { const io = new IntersectionObserver(es => { es.forEach(e => { e.isIntersecting ? up.add(e.target) : up.delete(e.target); e.target.classList.toggle('is-up', e.isIntersecting); }); lift(); }, { rootMargin: '80px' }); B.forEach(b => io.observe(b)); addEventListener('scroll', () => { if (!on && up.size) on = requestAnimationFrame(lift); }, { passive: true }); }
   }
 
-  document.querySelectorAll('[data-form]').forEach(f => f.addEventListener('submit', async e => {
-    e.preventDefault();
-    const msg = f.querySelector('.form__msg'), btn = f.querySelector('[type=submit]');
-    const say = t => { msg.innerHTML = t; msg.hidden = false; msg.focus({ preventScroll: true }); };
-    const call = 'Please call us at <a href="tel:+15052680046">(505) 268-0046</a>.';
-    f.querySelectorAll('[aria-invalid]').forEach(i => i.removeAttribute('aria-invalid'));
-    const bad = [...f.elements].filter(i => i.willValidate && !i.checkValidity());
-    if (bad.length) {
-      bad.forEach(i => i.setAttribute('aria-invalid', 'true'));
-      say(bad.some(i => i.name === 'email' && i.value) ? 'That email address doesn’t look complete. Could you check it?' : 'Please add your name and email so we can reply.');
-      bad[0].focus(); return;
-    }
-    if (f.elements._honey && f.elements._honey.value) return;   // a bot filled the hidden field
-    btn.disabled = true; f.setAttribute('aria-busy', 'true');
-    const d = Object.fromEntries(new FormData(f)); delete d._honey;
-    Object.assign(d, { _subject: 'Website request: ' + (d.interest || 'A visit') + ' (' + (d.name || '') + ')', _template: 'table', _captcha: 'false', _autoresponse: REPLY });
-    if (typeof TEST_CC !== 'undefined' && TEST_CC) d._cc = TEST_CC;
-    try {
-      const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || String(j.success) !== 'true') throw 0;
-      const first = (d.name || '').trim().split(/\s+/)[0];
-      const done = document.createElement('div'); done.className = 'form__done'; done.setAttribute('role', 'status'); done.tabIndex = -1;
-      done.innerHTML = '<h3>Thank you' + (first ? ', ' + first.replace(/[<>&"]/g, '') : '') + '.</h3><p>We have your request, and a member of Dr. Henry’s team will get back to you during office hours. A confirmation is on its way to your email. If you don’t see it, check your spam folder.</p><p class="form__done-call">In pain, or prefer to talk now? ' + call.replace('Please call us at ', 'Call ') + '</p><button class="btn btn--line form__again" type="button">Send another request</button>';
-      f.reset(); msg.hidden = true; f.classList.add('is-sent'); f.insertBefore(done, f.firstChild); done.focus({ preventScroll: false });
-      done.querySelector('.form__again').addEventListener('click', () => { done.remove(); f.classList.remove('is-sent'); const n = f.querySelector('input:not([type=hidden]):not([name=_honey])'); if (n) n.focus(); });
-    } catch (_) { say('Sorry, that didn’t go through. ' + call); }
-    btn.disabled = false; f.removeAttribute('aria-busy');
-  }));
+  /* ---- request form: plain-language checks before anything is sent ---- */
+  const fmtPhone = v => { const d = v.replace(/\D/g, '').replace(/^1(?=\d{10})/, '').slice(0, 10); if (d.length < 4) return d; if (d.length < 7) return '(' + d.slice(0, 3) + ') ' + d.slice(3); return '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6); };
+  const why = i => {
+    const v = (i.value || '').trim();
+    if (i.name === 'name') return v.length < 2 ? 'Please add your name.' : '';
+    if (i.name === 'email') return !v ? 'Please add your email so we can reply.' : (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) ? '' : 'That email doesn’t look complete. It should look like name@example.com.');
+    if (i.name === 'phone') { const d = v.replace(/\D/g, '').replace(/^1(?=\d{10})/, ''); return !d ? 'Please add a phone number so we can call you back.' : (d.length === 10 ? '' : 'Please enter a 10-digit phone number, like (505) 268-0046.'); }
+    if (i.name === 'human') return i.checked ? '' : 'Please tick the box to show you’re not a robot.';
+    return '';
+  };
+  const mark = (i, t) => {
+    const holder = i.closest('label') || i.parentElement; let e = holder.querySelector('.form__err');
+    if (!t) { i.removeAttribute('aria-invalid'); if (e) e.remove(); return; }
+    i.setAttribute('aria-invalid', 'true');
+    if (!e) { e = document.createElement('span'); e.className = 'form__err'; e.id = 'err-' + Math.random().toString(36).slice(2, 8); holder.append(e); i.setAttribute('aria-describedby', e.id); }
+    e.textContent = t;
+  };
+  document.querySelectorAll('[data-form]').forEach(f => {
+    const born = Date.now();
+    const fields = ['name', 'phone', 'email', 'human'].map(n => f.elements[n]).filter(Boolean);
+    fields.forEach(i => {
+      const lab = i.closest('label');
+      if (lab && i.type !== 'checkbox' && !lab.querySelector('.req') && lab.firstChild.nodeType === 3) { const t = document.createElement('span'); t.textContent = lab.firstChild.textContent; t.insertAdjacentHTML('beforeend', '<span class="req" aria-hidden="true"> *</span>'); lab.firstChild.replaceWith(t); }
+      i.addEventListener(i.type === 'checkbox' ? 'change' : 'blur', () => { if (i.type === 'checkbox' || i.value) mark(i, why(i)); });
+      i.addEventListener('input', () => { if (i.hasAttribute('aria-invalid')) mark(i, why(i)); });
+    });
+    if (f.elements.phone) f.elements.phone.addEventListener('blur', e => { const p = e.target; if (p.value) p.value = fmtPhone(p.value); });
+    const note = document.createElement('p'); note.className = 'form__req'; note.innerHTML = '<span class="req">*</span> Required'; f.querySelector('h3, h2') ? f.querySelector('h3, h2').after(note) : f.prepend(note);
+
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const msg = f.querySelector('.form__msg'), btn = f.querySelector('[type=submit]');
+      const say = t => { msg.innerHTML = t; msg.hidden = false; msg.focus({ preventScroll: true }); };
+      const call = 'Please call us at <a href="tel:+15052680046">(505) 268-0046</a>.';
+      const bad = fields.filter(i => { const t = why(i); mark(i, t); return !!t; });
+      if (bad.length) {
+        say(bad.length === 1 ? 'Almost there: please fix the highlighted field.' : 'Almost there: please fix the ' + bad.length + ' highlighted fields.');
+        bad[0].focus(); return;
+      }
+      if (f.elements._honey && f.elements._honey.value) return;             // a bot filled the hidden field
+      if (Date.now() - born < 2500) return;                                  // filled faster than a person can type
+      if (f.elements.phone) f.elements.phone.value = fmtPhone(f.elements.phone.value);
+      btn.disabled = true; f.setAttribute('aria-busy', 'true');
+      const d = Object.fromEntries(new FormData(f)); delete d._honey; delete d.human;
+      Object.assign(d, { _subject: 'Website request: ' + (d.interest || 'A visit') + ' (' + (d.name || '') + ')', _template: 'table', _captcha: 'false', _autoresponse: REPLY });
+      if (typeof TEST_CC !== 'undefined' && TEST_CC) d._cc = TEST_CC;
+      const to = (typeof TEST_TO !== 'undefined' && TEST_TO) || ENDPOINT;
+      try {
+        const r = await fetch(to, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || String(j.success) !== 'true') { if (j.message) console.warn('Form service:', j.message); throw /activat/i.test(j.message || '') ? 'activate' : 0; }
+        const first = (d.name || '').trim().split(/\s+/)[0];
+        const done = document.createElement('div'); done.className = 'form__done'; done.setAttribute('role', 'status'); done.tabIndex = -1;
+        done.innerHTML = '<h3>Thank you' + (first ? ', ' + first.replace(/[<>&"]/g, '') : '') + '.</h3><p>We have your request, and a member of Dr. Henry’s team will get back to you during office hours. A confirmation is on its way to your email. If you don’t see it, check your spam folder.</p><p class="form__done-call">In pain, or prefer to talk now? ' + call.replace('Please call us at ', 'Call ') + '</p><button class="btn btn--line form__again" type="button">Send another request</button>';
+        f.reset(); msg.hidden = true; f.classList.add('is-sent'); f.insertBefore(done, f.firstChild); done.focus({ preventScroll: false });
+        done.querySelector('.form__again').addEventListener('click', () => { done.remove(); f.classList.remove('is-sent'); const n = f.elements.name; if (n) n.focus(); });
+      } catch (x) { say(x === 'activate' ? 'This form is waiting for a one-time activation. Look for an “Activate Form” email from FormSubmit in the receiving inbox, click it, then send this again.' : 'Sorry, that didn’t go through. ' + call); }
+      btn.disabled = false; f.removeAttribute('aria-busy');
+    });
+  });
 })();
