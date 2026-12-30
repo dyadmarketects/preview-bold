@@ -710,3 +710,4 @@
 .sub--fmr .sh--photo{--wash:42,202,208}
 /* prose bullets are little teeth too */
 .prose li::before{left:3px;top:.32em;width:13px;height:14px;background:var(--red);transform:none;box-shadow:none;-webkit-mask:url(img/tooth-i.svg) center/contain no-repeat;mask:url(img/tooth-i.svg) center/contain no-repeat}
+.prose li::before{background:#13A2A8}

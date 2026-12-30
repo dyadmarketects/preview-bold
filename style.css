@@ -2254,3 +2254,4 @@ html:not(.js) .light__cv{background:#3e3f44 url(light/f_001.webp) center/cover n
 .fee__panel li::before{background:#13A2A8}
 .fee--hi .fee__panel li::before{background:var(--on-accent)}
 .card--3 .acc__panel ul li::before{background:#fff}
+.pillars li::before{background:#13A2A8}
