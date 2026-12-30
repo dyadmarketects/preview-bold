@@ -74,14 +74,27 @@
   });
 
   /* ---- cookie notice ----
-     The site keeps only essential, on-device settings today, so the card is an honest notice with one button.
-     To add analytics later: list it in OPTIONAL, tag the script <script type="text/plain" data-consent="analytics" data-src="…">,
-     and the card switches to two equal choices (Accept all / Essentials only). Nothing optional runs before a yes. */
+     Today the site keeps only essential, on-device settings, so the card is an honest notice with one button.
+     To turn on Google Analytics: paste the GA4 Measurement ID (G-XXXXXXXXXX) into GA_ID below. The card then offers two
+     equal choices (Accept all / Essentials only), everyone is asked again, and analytics loads only after a yes.
+     Other optional scripts can wait for a yes too: <script type="text/plain" data-consent="analytics" data-src="…">. */
   (() => {
-    const OPTIONAL = [];                          // e.g. ['analytics']
-    const KEY = 'khConsent', VER = 1, YEAR = 31536e6;
+    const GA_ID = '';                             // e.g. 'G-AB12CD34EF'
+    const OPTIONAL = GA_ID ? ['analytics'] : [];
+    const KEY = 'khConsent', VER = GA_ID ? 2 : 1, YEAR = 31536e6;   // a new version asks everyone again
     const read = () => { try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); return c && c.v === VER && Date.now() - c.t < YEAR ? c : null; } catch (_) { return null; } };
-    const run = c => { $$('script[type="text/plain"][data-consent]').forEach(s => { if (!c || !c[s.dataset.consent]) return; const n = document.createElement('script'); [...s.attributes].forEach(a => { if (a.name !== 'type' && a.name !== 'data-src') n.setAttribute(a.name, a.value); }); if (s.dataset.src) n.src = s.dataset.src; else n.textContent = s.textContent; s.replaceWith(n); }); };
+    let gaOn = false;
+    const ga = yes => {
+      if (!GA_ID) return;
+      window['ga-disable-' + GA_ID] = !yes;
+      if (yes && !gaOn) {
+        gaOn = true; window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date()); gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+        const t = document.createElement('script'); t.async = true; t.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(t);
+      }
+      if (!yes) document.cookie.split(';').map(x => x.trim().split('=')[0]).filter(n => /^_ga/.test(n)).forEach(n => [location.hostname, '.' + location.hostname.replace(/^www\./, ''), ''].forEach(d => { document.cookie = n + '=; Max-Age=0; path=/' + (d ? '; domain=' + d : ''); }));
+    };
+    const run = c => { ga(!!(c && c.analytics)); $$('script[type="text/plain"][data-consent]').forEach(s => { if (!c || !c[s.dataset.consent]) return; const n = document.createElement('script'); [...s.attributes].forEach(a => { if (a.name !== 'type' && a.name !== 'data-src') n.setAttribute(a.name, a.value); }); if (s.dataset.src) n.src = s.dataset.src; else n.textContent = s.textContent; s.replaceWith(n); }); };
     const save = yes => { const c = { v: VER, t: Date.now() }; OPTIONAL.forEach(k => { c[k] = !!yes; }); try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (_) {} window.khConsent = c; run(c); document.dispatchEvent(new CustomEvent('kh:consent', { detail: c })); return c; };
     window.khConsent = read(); run(window.khConsent);
     const pp = ($('.foot__legal a[href*="privacy-policy"]') || {}).getAttribute?.('href') || '/privacy-policy/';

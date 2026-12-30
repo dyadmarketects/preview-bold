@@ -432,7 +432,11 @@
     .fromTo('.believe .lyr--mesa', { y: 110 }, { y: 0, ease: 'power2.out' }, 0)
     .fromTo('.believe .lyr--hill', { y: 170 }, { y: 0, ease: 'power2.out' }, 0);
   ScrollTrigger.create({ trigger: '.believe', start: 'top 55%', onEnter: () => sceneTl.restart(), onLeaveBack: () => sceneTl.pause(0) });
-  ScrollTrigger.create({ trigger: '.scene__land', start: '58% bottom', onEnter: () => landTl.restart(), onLeaveBack: () => landTl.pause(0) });
+  // scrolling back up: the walker, rocks and bullets fade away gently, then reset out of sight for the next walk
+  let landOut = null; const landEls = ['.scene__rocks', '.scene__stones', '.walker--scene', '.pillars'];
+  ScrollTrigger.create({ trigger: '.scene__land', start: '58% bottom',
+    onEnter: () => { if (landOut) { landOut.kill(); landOut = null; } landTl.restart(); },
+    onLeaveBack: () => { landTl.pause(); landOut = gsap.to(landEls, { autoAlpha: 0, duration: .8, ease: 'power1.inOut', overwrite: 'auto', onComplete: () => { landOut = null; landTl.pause(0); } }); } });
 
   // phones: the rest of the welcome copy + storefront, just below the tear
   if ($('.welx')) gsap.timeline({ scrollTrigger: { trigger: '.welx', start: 'top 85%', toggleActions: 'play none none none' }, defaults: { ease: 'power3.out' } })
