@@ -2249,3 +2249,4 @@ html:not(.js) .light__cv{background:#3e3f44 url(light/f_001.webp) center/cover n
 .fee__panel li::before{top:.3em}
 .acc__panel ul li::before{top:.42em}
 .acc__panel ul li::before{background:var(--gold)}
+.pillars li::before{transform:none;box-shadow:none;border-radius:0;background:var(--red);-webkit-mask:url(img/tooth-i.svg) center/contain no-repeat;mask:url(img/tooth-i.svg) center/contain no-repeat;width:16px;height:17px}

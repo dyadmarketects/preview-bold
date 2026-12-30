@@ -708,3 +708,5 @@
 
 @media (min-width:861px){.sub--fmr .land .say__a{width:clamp(280px,30vw,460px);height:clamp(280px,30vw,460px);right:calc(3% + clamp(25px,3.5vw,50px))}}
 .sub--fmr .sh--photo{--wash:42,202,208}
+/* prose bullets are little teeth too */
+.prose li::before{left:3px;top:.32em;width:13px;height:14px;background:var(--red);transform:none;box-shadow:none;-webkit-mask:url(img/tooth-i.svg) center/contain no-repeat;mask:url(img/tooth-i.svg) center/contain no-repeat}
