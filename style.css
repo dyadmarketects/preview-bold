@@ -2250,3 +2250,7 @@ html:not(.js) .light__cv{background:#3e3f44 url(light/f_001.webp) center/cover n
 .acc__panel ul li::before{top:.42em}
 .acc__panel ul li::before{background:var(--gold)}
 .pillars li::before{transform:none;box-shadow:none;border-radius:0;background:var(--red);-webkit-mask:url(img/tooth-i.svg) center/contain no-repeat;mask:url(img/tooth-i.svg) center/contain no-repeat;width:16px;height:17px}
+/* no yellow teeth: brand teal on light backgrounds, white on red */
+.fee__panel li::before{background:#13A2A8}
+.fee--hi .fee__panel li::before{background:var(--on-accent)}
+.card--3 .acc__panel ul li::before{background:#fff}
