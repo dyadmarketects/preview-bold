@@ -73,6 +73,36 @@
     new IntersectionObserver(e => { if (e[0].isIntersecting) { if (!held && !v.ended) v.play().catch(() => {}); } else if (!v.paused) v.pause(); }, { threshold: .4 }).observe(f);
   });
 
+  /* ---- cookie notice ----
+     The site keeps only essential, on-device settings today, so the card is an honest notice with one button.
+     To add analytics later: list it in OPTIONAL, tag the script <script type="text/plain" data-consent="analytics" data-src="…">,
+     and the card switches to two equal choices (Accept all / Essentials only). Nothing optional runs before a yes. */
+  (() => {
+    const OPTIONAL = [];                          // e.g. ['analytics']
+    const KEY = 'khConsent', VER = 1, YEAR = 31536e6;
+    const read = () => { try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); return c && c.v === VER && Date.now() - c.t < YEAR ? c : null; } catch (_) { return null; } };
+    const run = c => { $$('script[type="text/plain"][data-consent]').forEach(s => { if (!c || !c[s.dataset.consent]) return; const n = document.createElement('script'); [...s.attributes].forEach(a => { if (a.name !== 'type' && a.name !== 'data-src') n.setAttribute(a.name, a.value); }); if (s.dataset.src) n.src = s.dataset.src; else n.textContent = s.textContent; s.replaceWith(n); }); };
+    const save = yes => { const c = { v: VER, t: Date.now() }; OPTIONAL.forEach(k => { c[k] = !!yes; }); try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (_) {} window.khConsent = c; run(c); document.dispatchEvent(new CustomEvent('kh:consent', { detail: c })); return c; };
+    window.khConsent = read(); run(window.khConsent);
+    const pp = ($('.foot__legal a[href*="privacy-policy"]') || {}).getAttribute?.('href') || '/privacy-policy/';
+    let box = null, timer = 0, prev = null;
+    const build = () => {
+      box = document.createElement('section'); box.className = 'ck'; box.setAttribute('role', 'region'); box.setAttribute('aria-labelledby', 'ck-h'); box.setAttribute('aria-live', 'polite');
+      box.innerHTML = OPTIONAL.length
+        ? `<h2 class="ck__h" id="ck-h"><i aria-hidden="true"></i>Your cookie choices</h2><p>We use essential cookies to keep this site working. With your OK we’ll also use analytics to see which pages help people most. You can change your mind any time under Cookie settings. <a href="${pp}#cookies-and-tracking">Privacy policy</a></p><div class="ck__row"><button type="button" class="ck__b" data-ck="1">Accept all</button><button type="button" class="ck__b" data-ck="0">Essentials only</button></div>`
+        : `<h2 class="ck__h" id="ck-h"><i aria-hidden="true"></i>A quick note on cookies</h2><p>We keep it simple. This site uses no advertising or tracking cookies, only a few essential settings that help pages work and remember your choices on your device.</p><div class="ck__row"><button type="button" class="ck__b" data-ck="1">Sounds good</button><a href="${pp}#cookies-and-tracking">Privacy policy</a></div>`;
+      document.body.appendChild(box);
+      box.addEventListener('click', e => { const b = e.target.closest('[data-ck]'); if (!b) return; save(b.dataset.ck === '1'); hide(); });
+    };
+    const show = () => { if (!box) build(); box.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-in'))); };
+    const hide = () => { if (!box) return; const had = box.contains(document.activeElement); box.classList.remove('is-in'); if (had && prev && prev.focus) prev.focus({ preventScroll: true }); prev = null; };
+    $$('[data-cookie-settings]').forEach(b => b.addEventListener('click', () => { clearTimeout(timer); prev = b; show(); setTimeout(() => { const f = box && $('.ck__b', box); if (f) f.focus({ preventScroll: true }); }, 60); }));
+    if (window.khConsent) return;
+    const home = !!$('.portal');                  // the homepage has its one-second logo hello first
+    const start = () => { timer = setTimeout(show, home ? 2600 : 1400); };
+    document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true });
+  })();
+
   /* fees: the Sandia wash fades in while the section is on screen and fades out as it leaves */
   $$('.fees__sandia').forEach(m => new IntersectionObserver(e => m.classList.toggle('is-on', e[0].isIntersecting), { threshold: .12 }).observe(m.parentNode));
 
