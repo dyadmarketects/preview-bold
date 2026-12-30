@@ -74,27 +74,28 @@
   });
 
   /* ---- cookie notice ----
-     Today the site keeps only essential, on-device settings, so the card is an honest notice with one button.
-     To turn on Google Analytics: paste the GA4 Measurement ID (G-XXXXXXXXXX) into GA_ID below. The card then offers two
-     equal choices (Accept all / Essentials only), everyone is asked again, and analytics loads only after a yes.
+     Google Tag Manager (GTM-NH4KD4RJ) holds the site's analytics. It loads only after a visitor taps Accept all,
+     so nothing optional runs before a yes; Essentials only (or no answer) keeps it off. Advertising signals stay denied.
+     GA4 itself is set up inside Tag Manager (Google tag with the G- Measurement ID), not in this code.
      Other optional scripts can wait for a yes too: <script type="text/plain" data-consent="analytics" data-src="…">. */
   (() => {
-    const GA_ID = '';                             // e.g. 'G-AB12CD34EF'
-    const OPTIONAL = GA_ID ? ['analytics'] : [];
-    const KEY = 'khConsent', VER = GA_ID ? 2 : 1, YEAR = 31536e6;   // a new version asks everyone again
+    const GTM_ID = 'GTM-NH4KD4RJ';                // empty string = analytics off, notice-only card
+    const OPTIONAL = GTM_ID ? ['analytics'] : [];
+    const KEY = 'khConsent', VER = GTM_ID ? 2 : 1, YEAR = 31536e6;   // a new version asks everyone again
     const read = () => { try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); return c && c.v === VER && Date.now() - c.t < YEAR ? c : null; } catch (_) { return null; } };
-    let gaOn = false;
-    const ga = yes => {
-      if (!GA_ID) return;
-      window['ga-disable-' + GA_ID] = !yes;
-      if (yes && !gaOn) {
-        gaOn = true; window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
-        gtag('js', new Date()); gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
-        const t = document.createElement('script'); t.async = true; t.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(t);
-      }
+    let tagOn = false;
+    window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function () { dataLayer.push(arguments); };
+    const tags = yes => {
+      if (!GTM_ID) return;
+      if (yes && !tagOn) {
+        tagOn = true;
+        gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+        gtag('js', new Date());
+        const t = document.createElement('script'); t.async = true; t.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM_ID; document.head.appendChild(t);
+      } else if (!yes && tagOn) gtag('consent', 'update', { analytics_storage: 'denied' });
       if (!yes) document.cookie.split(';').map(x => x.trim().split('=')[0]).filter(n => /^_ga/.test(n)).forEach(n => [location.hostname, '.' + location.hostname.replace(/^www\./, ''), ''].forEach(d => { document.cookie = n + '=; Max-Age=0; path=/' + (d ? '; domain=' + d : ''); }));
     };
-    const run = c => { ga(!!(c && c.analytics)); $$('script[type="text/plain"][data-consent]').forEach(s => { if (!c || !c[s.dataset.consent]) return; const n = document.createElement('script'); [...s.attributes].forEach(a => { if (a.name !== 'type' && a.name !== 'data-src') n.setAttribute(a.name, a.value); }); if (s.dataset.src) n.src = s.dataset.src; else n.textContent = s.textContent; s.replaceWith(n); }); };
+    const run = c => { tags(!!(c && c.analytics)); $$('script[type="text/plain"][data-consent]').forEach(s => { if (!c || !c[s.dataset.consent]) return; const n = document.createElement('script'); [...s.attributes].forEach(a => { if (a.name !== 'type' && a.name !== 'data-src') n.setAttribute(a.name, a.value); }); if (s.dataset.src) n.src = s.dataset.src; else n.textContent = s.textContent; s.replaceWith(n); }); };
     const save = yes => { const c = { v: VER, t: Date.now() }; OPTIONAL.forEach(k => { c[k] = !!yes; }); try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (_) {} window.khConsent = c; run(c); document.dispatchEvent(new CustomEvent('kh:consent', { detail: c })); return c; };
     window.khConsent = read(); run(window.khConsent);
     const pp = ($('.foot__legal a[href*="privacy-policy"]') || {}).getAttribute?.('href') || '/privacy-policy/';
