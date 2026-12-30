@@ -71,7 +71,7 @@ async function start() {
     else { const top = group('body', 'cavity', 'filling', 'fillingb'); top.position.y = -.243; const f = new T.Group(); f.add(get('filling'), get('fillingb')); top.add(f); parts.drop = [[f, .3, 0, .72, 0]]; g.scene.position.y += .12; }
   } else if (kind === 'partial') { // a partial denture floating over the lower arch: on scroll it settles onto the gums and teeth below
     paint(unit, m => { m.envMapIntensity = 1.1; m.side = T.DoubleSide; return m; });
-    const q = new T.Group(), pd = g.scene.getObjectByName('partial'); q.add(pd); g.scene.add(q); parts.drop = [[q, .09, -.212, .62, 0]];
+    const q = new T.Group(), pd = g.scene.getObjectByName('partial'); q.add(pd); g.scene.add(q); parts.drop = [[q, .09, -.355, .6, 0]];
   } else paint(unit, m => { m.envMapIntensity = 1.2; if (m.map) m.map.anisotropy = R.capabilities.getMaxAnisotropy(); m.side = T.DoubleSide; return m; });
   const rig = new T.Group(); scene.add(rig);
   const piece = (planes, mat, grow) => { // a clipped, slightly larger copy of the tooth
