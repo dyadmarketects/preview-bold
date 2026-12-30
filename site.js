@@ -194,6 +194,7 @@
         const done = document.createElement('div'); done.className = 'form__done'; done.setAttribute('role', 'status'); done.tabIndex = -1;
         done.innerHTML = '<h3>Thank you.</h3><p>We have your request, and a member of Dr. Henry’s team will get back to you during office hours. A confirmation is on its way to your email. If you don’t see it, check your spam folder.</p><p class="form__done-call">In pain, or prefer to talk now? Call ' + call + '.</p><button class="btn btn--line form__again" type="button">Send another request</button>';
         f.classList.add('is-sent'); f.insertBefore(done, f.firstChild);
+        (window.dataLayer = window.dataLayer || []).push({ event: 'visit_request' });   // a count for analytics (sent only with consent): no name, treatment or anything typed
         const u = new URL(location.href); u.searchParams.delete('sent'); history.replaceState(null, '', u.pathname + u.search + u.hash);
         setTimeout(() => { done.scrollIntoView({ block: 'center' }); done.focus({ preventScroll: true }); }, 400);
         done.querySelector('.form__again').addEventListener('click', () => { done.remove(); f.classList.remove('is-sent'); const n = f.elements.name; if (n) n.focus(); });
