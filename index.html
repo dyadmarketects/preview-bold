@@ -6,8 +6,10 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 /* except when an inner page links straight to a section, such as Request a visit */
 if(location.hash){var n=performance.getEntriesByType('navigation')[0];if(/^#[\w-]+$/.test(location.hash)&&n&&n.type==='navigate')window.__go=location.hash;history.replaceState(null,'',location.pathname+location.search)}
 window.scrollTo(0,0);document.documentElement.classList.add('js-pre');
-/* one-second logo hello on every load and refresh; the page itself paints underneath it, so nothing waits for it */
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('intro');</script>
+/* came back with the Back button: return to the spot they left (a refresh still opens at the hero) */
+(function(){var n=performance.getEntriesByType('navigation')[0];if(!n||n.type!=='back_forward')return;try{var p=JSON.parse(sessionStorage.getItem('khPos')||'null');if(p&&Date.now()-p.t<864e5&&p.y>40)window.__back=p}catch(e){}})();
+/* one-second logo hello on every load and refresh (not when coming back); the page itself paints underneath it, so nothing waits for it */
+if(!window.__back&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('intro');</script>
 
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
@@ -876,7 +878,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentEleme
 <script fetchpriority="high" src="vendor/ScrollTrigger.min.js" defer></script>
 <script fetchpriority="high" src="vendor/lenis.min.js" defer></script>
 <script fetchpriority="high" src="site.js?v=20261230g" defer></script>
-<script fetchpriority="high" src="app.js?v=20261230f" defer></script>
+<script fetchpriority="high" src="app.js?v=20261230g" defer></script>
 <script type="module" src="gl.js?v=20261229s"></script>
 </body>
 </html>

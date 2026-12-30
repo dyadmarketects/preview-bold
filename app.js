@@ -817,13 +817,35 @@
   if (hasGsap) { ScrollTrigger.sort(); ScrollTrigger.refresh(); }
 
   let touched = false; ['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, () => { touched = true; }, { passive: true, once: true }));
-  window.addEventListener('load', () => { if (window.__backToCare) { ScrollTrigger.refresh(); window.__backToCare(); return; } if (!touched) { window.scrollTo(0, 0); if (lenis) lenis.scrollTo(0, { immediate: true }); } ScrollTrigger.refresh(); });
+  /* remember where they were when they leave, so the Back button brings them to the same section */
+  const blocks = () => $$('main > section').map(s => s.parentElement.classList.contains('pin-spacer') ? s.parentElement : s);
+  const savePos = () => {
+    if (doc.classList.contains('flip-open')) return;
+    const y = lenis ? lenis.scroll : window.scrollY; let s = -1, f = 0;
+    blocks().forEach((b, i) => { const r = b.getBoundingClientRect(), top = r.top + window.scrollY; if (y >= top && y < top + r.height) { s = i; f = (y - top) / r.height; } });
+    try { sessionStorage.setItem('khPos', JSON.stringify({ y, s, f, w: innerWidth, h: innerHeight, t: Date.now() })); } catch (_) {}
+  };
+  addEventListener('pagehide', savePos);
+  document.addEventListener('click', e => { const l = e.target.closest('a[href]'); if (l && !l.getAttribute('href').startsWith('#')) savePos(); }, true);
+  const backY = p => {
+    const b = blocks()[p.s];
+    if ((Math.abs(p.w - innerWidth) > 40 || Math.abs(p.h - innerHeight) > 120) && b) { const r = b.getBoundingClientRect(); return r.top + window.scrollY + p.f * r.height; }
+    return p.y;
+  };
+  const backTo = p => {
+    let moved = false; const stop = () => { moved = true; };
+    ['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, stop, { passive: true, once: true }));
+    const go = () => { if (!moved) window.__seek(backY(p)); };
+    ScrollTrigger.refresh(); go(); setTimeout(go, 350); setTimeout(() => { ScrollTrigger.refresh(); go(); }, 900);
+  };
+  window.addEventListener('load', () => { if (window.__backToCare) { ScrollTrigger.refresh(); window.__backToCare(); return; } if (window.__back) { backTo(window.__back); return; } if (!touched) { window.scrollTo(0, 0); if (lenis) lenis.scrollTo(0, { immediate: true }); } ScrollTrigger.refresh(); });
   /* back from a page opened inside a service card: land on the services section (the card stays open), not the hero */
   const toCare = () => { const c = $('#care'); if (c) window.__seek(c.getBoundingClientRect().top + window.scrollY - 60); };
   window.addEventListener('pageshow', e => {
     if (!e.persisted) return;
     if (doc.classList.contains('flip-open')) { if (lenis) lenis.start(); toCare(); if (lenis) lenis.stop(); return; }
-    window.scrollTo(0, 0); if (lenis) lenis.scrollTo(0, { immediate: true });
+    /* kept in memory: stay exactly where they were */
+    if (lenis) lenis.scrollTo(window.scrollY, { immediate: true, force: true }); if (hasGsap) ScrollTrigger.update();
   });
 
   /* arriving from an inner page's link: go to that section once the page has its full height */
