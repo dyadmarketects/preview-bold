@@ -36,7 +36,7 @@ async function start() {
   const rim = new T.PointLight(0xffc94a, 30, 22); rim.position.set(-3, 1.5, 3); scene.add(rim);
   if (kind === 'floss') { R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = .82; rim.color.set(0xffffff); rim.intensity = 10; key.intensity = 1.5; }
   const L = new T.GLTFLoader(); L.setMeshoptDecoder(noWasm ? await plain() : T.MeshoptDecoder);
-  const file = new URL(kind + '.glb?v=' + ({ crown: 6, inlay: 1, filling: 1 }[kind] || 3), base).href;
+  const file = new URL(kind + '.glb?v=' + ({ crown: 6, inlay: 1, filling: 1, partial: 1 }[kind] || 3), base).href;
   let g; try { g = await L.loadAsync(file); } catch (e) { L.setMeshoptDecoder(await plain()); g = await L.loadAsync(file); }
   const box = new T.Box3().setFromObject(g.scene), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
   g.scene.position.sub(c);
@@ -69,6 +69,9 @@ async function start() {
     const get = n => g.scene.getObjectByName(n), group = (...n) => { const q = new T.Group(); n.forEach(k => q.add(get(k))); g.scene.add(q); return q; };
     if (kind === 'inlay') { parts.drop = [[group('inlay', 'inlayb'), .15, 0, .70, 0], [group('onlay', 'onlayb'), .19, -.0137, .80, 1]]; }
     else { const top = group('body', 'cavity', 'filling', 'fillingb'); top.position.y = -.243; const f = new T.Group(); f.add(get('filling'), get('fillingb')); top.add(f); parts.drop = [[f, .3, 0, .72, 0]]; g.scene.position.y += .12; }
+  } else if (kind === 'partial') { // a partial denture floating over the lower arch: on scroll it settles onto the gums and teeth below
+    paint(unit, m => { m.envMapIntensity = 1.1; m.side = T.DoubleSide; return m; });
+    const q = new T.Group(), pd = g.scene.getObjectByName('partial'); q.add(pd); g.scene.add(q); parts.drop = [[q, .09, -.212, .62, 0]];
   } else paint(unit, m => { m.envMapIntensity = 1.2; if (m.map) m.map.anisotropy = R.capabilities.getMaxAnisotropy(); m.side = T.DoubleSide; return m; });
   const rig = new T.Group(); scene.add(rig);
   const piece = (planes, mat, grow) => { // a clipped, slightly larger copy of the tooth
@@ -126,7 +129,7 @@ async function start() {
     rig.position.set((px - W / 2) / H * vh, -(py - H / 2) / H * vh + Math.sin(t * 1.1) * .045 - (1 - out(I)) * size / H * vh * .95 + Math.sin(I * Math.PI) * .12, (1 - out(I)) * -2.5);
     rig.position.x += Math.sin((1 - out(I)) * Math.PI) * size / H * vh * .34;
     rig.scale.setScalar(Math.max(.0001, size / H * vh * (.12 + .88 * back(I))));
-    const sway = kind === 'sleep-mask' || kind === 'denture' || kind === 'floss' || kind === 'implant-cutaway' || parts.span || kind === 'inlay' ? Math.sin(t * .55) * .55 : t * .32;
+    const sway = kind === 'sleep-mask' || kind === 'denture' || kind === 'partial' || kind === 'floss' || kind === 'implant-cutaway' || parts.span || kind === 'inlay' ? Math.sin(t * .55) * .55 : t * .32;
     rig.rotation.set(tilt[0] + sy * .35, tilt[1] + sway + k * Math.PI * (kind === 'sleep-mask' ? 2 : 2) + sx * .6 + (wait && !RM ? Math.min(0, innerHeight * .5 - (a.top + a.height / 2)) / innerHeight * 1.5 : 0) - (1 - out(I)) * Math.PI * 3.5, tilt[2] + Math.sin(t * .7) * .05 + (1 - out(I)) * .7);
     if (spin) { rig.rotation.y = tilt[1] * .5 + Math.sin(t * .6) * .16 + sx * .6 - (1 - out(I)) * Math.PI * 2; unit.rotation.y = turn(Math.max(0, (now - born.t) / 1000 - 1.2)) + k * Math.PI * 2; spin.rotation.z = -t * .9; if (parts.brush) parts.brush.rotation.y = -.4 + Math.sin(t * .5) * .5; }
     const p = cl(.12 + I * .3 + k * 1.1);
