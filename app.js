@@ -741,6 +741,7 @@
     });
     tl.fromTo(grow, { y: 220, rotation: 14, opacity: 0 }, { y: 0, rotation: 3, opacity: 1, duration: .18, ease: 'power2.out' }, .12)
       .to('.people__head', { scale: .8, opacity: 0, duration: .15, ease: 'power2.in' }, .42)
+      .to('.people .cue', { opacity: 0, duration: .08 }, .36)
       .to(grow, { x: () => g().x, y: () => g().y, scale: () => g().s, rotation: 0, duration: .38, ease: 'power1.inOut' }, .44)
       .to('.pol--grow figcaption', { opacity: 0, duration: .06 }, .5).to('.pol--grow img', { opacity: 0, duration: .15 }, .62).to({}, { duration: .18 }, .82);
     return () => { doc.classList.remove('team-wash'); KH.white = false; gsap.set([pols, grow, '.people__head'], { clearProps: 'transform,opacity' }); };
