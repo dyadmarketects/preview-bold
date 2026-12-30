@@ -24,6 +24,17 @@ straight away without asking again:
    - Remove the old preview link from anywhere it was shared.
    - Contact form: from launch, requests go to the office inbox. Send one test request from the live site;
      the office inbox gets an "Activate Form" email from FormSubmit that must be clicked once.
+5. **Analytics follow-ups** (Google Tag Manager GTM-NH4KD4RJ, GA4 G-VC9F3VYWBQ; Tag Manager loads only after
+   a visitor taps Accept all on the cookie card). Offer to do these in his Chrome:
+   - Check it works: open the live site, tap Accept all, and confirm the visit shows in GA4 Realtime.
+     Google's "tag not detected" checker never taps Accept all, so its warning can be ignored.
+   - GA4 data stream URL says https://www.kylehenrydental.com; the site lives at https://kylehenrydental.com.
+     Update the stream URL to match.
+   - After the first real request comes in (the test request counts), star `visit_request` as a key event
+     in GA4 Admin > Events. It can't be starred before the event has arrived.
+   - Keep GA4 Enhanced measurement > Form interactions off. Form sends are counted by `visit_request`, which carries no form details.
+   - At handoff, add the practice as an admin on the GA4 property and the Tag Manager account
+     (they sit under the DYAD Marketects account for now), the same way the GitHub repo is handed off.
 
 Expect a few minutes where the domain shows a GitHub 404 while it moves between repos.
 
