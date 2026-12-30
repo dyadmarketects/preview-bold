@@ -711,3 +711,9 @@
 /* prose bullets are little teeth too */
 .prose li::before{left:3px;top:.32em;width:13px;height:14px;background:var(--red);transform:none;box-shadow:none;-webkit-mask:url(img/tooth-i.svg) center/contain no-repeat;mask:url(img/tooth-i.svg) center/contain no-repeat}
 .prose li::before{background:#13A2A8}
+
+/* the lips picture: a gentle grin (breathes and tilts) on top of the bob */
+.fig--pop .pop{display:block}
+.fig--pop .grin{display:block;transform-origin:50% 55%;animation:grin 4.2s ease-in-out infinite}
+@keyframes grin{0%,100%{transform:scale(1) rotate(-1.5deg)}50%{transform:scale(1.045) rotate(1.8deg)}}
+.rm .fig--pop .grin{animation:none}
