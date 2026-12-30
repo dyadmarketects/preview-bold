@@ -2274,7 +2274,8 @@ html:not(.js) .light__cv{background:#3e3f44 url(light/f_001.webp) center/cover n
 .fees__sandia::before{content:"";position:absolute;inset:-3%;background:url(img/sandia-1600.webp?v=1) 50% 22%/cover no-repeat;mix-blend-mode:multiply;filter:saturate(.75);
   animation:sandia 14s ease-in-out infinite alternate;animation-play-state:paused}
 .fees__sandia.is-on{opacity:1}.fees__sandia.is-on::before{animation-play-state:running}
-@keyframes sandia{0%{opacity:.07;transform:scale(1)}50%{opacity:.26}100%{opacity:.1;transform:scale(1.05)}}
+@keyframes sandia{0%{opacity:.06;transform:scale(1)}50%{opacity:.2}100%{opacity:.09;transform:scale(1.05)}}
 @media (max-width:900px){.fees__sandia{-webkit-mask:linear-gradient(180deg,transparent 0,#000 110px,#000 640px,transparent 1000px);mask:linear-gradient(180deg,transparent 0,#000 110px,#000 640px,transparent 1000px)}.fees__sandia::before{inset:0 -8% auto;height:1060px;background:url(img/sandia-900.webp?v=1) 44% 0/auto 100% no-repeat}}
 @media (prefers-reduced-motion:reduce){.fees__sandia{transition:none;opacity:1}.fees__sandia::before{animation:none;opacity:.16}}
 .fees>.wrap{position:relative;z-index:1}
+.fees .h2 em{color:#C9252D}
