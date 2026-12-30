@@ -33,8 +33,8 @@ straight away without asking again:
    - After the first real request comes in (the test request counts), star `visit_request` as a key event
      in GA4 Admin > Events. It can't be starred before the event has arrived.
    - Keep GA4 Enhanced measurement > Form interactions off. Form sends are counted by `visit_request`, which carries no form details.
-   - At handoff, add the practice as an admin on the GA4 property and the Tag Manager account
-     (they sit under the DYAD Marketects account for now), the same way the GitHub repo is handed off.
+   - The practice's office manager is already an Administrator on the GA4 property (added Dec 30, 2026).
+     At handoff, also add her to the Tag Manager account (it sits under the DYAD Marketects login for now).
 
 Expect a few minutes where the domain shows a GitHub 404 while it moves between repos.
 
