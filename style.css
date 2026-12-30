@@ -2244,3 +2244,8 @@ html:not(.js) .light__cv{background:#3e3f44 url(light/f_001.webp) center/cover n
 @media (min-width:761px) and (max-width:1560px){.foot__band .foot__addr .foot__hrs{flex-basis:100%}.foot__band .foot__addr .foot__hrs::before{display:none}}
 .contact__copy .end__soc a{background:#243254;color:#fff}
 .contact__copy .end__soc a:hover,.contact__copy .end__soc a:focus-visible{background:var(--red);color:#fff}
+/* list bullets are little teeth (fee panels and treatment accordions) */
+.fee__panel li::before,.acc__panel ul li::before{width:12px;height:13px;border-radius:0;box-shadow:none;transform:none;-webkit-mask:url(img/tooth-i.svg) center/contain no-repeat;mask:url(img/tooth-i.svg) center/contain no-repeat}
+.fee__panel li::before{top:.3em}
+.acc__panel ul li::before{top:.42em}
+.acc__panel ul li::before{background:var(--gold)}
