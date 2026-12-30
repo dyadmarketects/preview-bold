@@ -2267,3 +2267,14 @@ html:not(.js) .light__cv{background:#3e3f44 url(light/f_001.webp) center/cover n
 @media (min-width:761px) and (max-height:820px){.cue--flow{margin-top:1.4vh;padding:6px 12px 6px 10px;font-size:10px}}
 @media (min-width:761px) and (max-height:740px){.people__head .row-ctas{margin-top:1.4vh}.cue--flow{margin-top:1vh;padding:5px 11px 5px 9px;font-size:9.5px}.people__head .lede{margin-top:1.2vh}}
 @media (min-width:761px) and (max-height:712px){.cue--flow{display:none}}
+
+/* Sandia mountains: a soft photo wash behind the fees, breathing in and out */
+.fees__sandia{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.6s ease;
+  -webkit-mask:linear-gradient(180deg,transparent 0,#000 16%,#000 70%,transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 16%,#000 70%,transparent 100%)}
+.fees__sandia::before{content:"";position:absolute;inset:-3%;background:url(img/sandia-1600.webp?v=1) 50% 22%/cover no-repeat;mix-blend-mode:multiply;filter:saturate(.75);
+  animation:sandia 14s ease-in-out infinite alternate;animation-play-state:paused}
+.fees__sandia.is-on{opacity:1}.fees__sandia.is-on::before{animation-play-state:running}
+@keyframes sandia{0%{opacity:.07;transform:scale(1)}50%{opacity:.26}100%{opacity:.1;transform:scale(1.05)}}
+@media (max-width:900px){.fees__sandia{-webkit-mask:linear-gradient(180deg,transparent 0,#000 110px,#000 640px,transparent 1000px);mask:linear-gradient(180deg,transparent 0,#000 110px,#000 640px,transparent 1000px)}.fees__sandia::before{inset:0 -8% auto;height:1060px;background:url(img/sandia-900.webp?v=1) 44% 0/auto 100% no-repeat}}
+@media (prefers-reduced-motion:reduce){.fees__sandia{transition:none;opacity:1}.fees__sandia::before{animation:none;opacity:.16}}
+.fees>.wrap{position:relative;z-index:1}

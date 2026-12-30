@@ -73,6 +73,9 @@
     new IntersectionObserver(e => { if (e[0].isIntersecting) { if (!held && !v.ended) v.play().catch(() => {}); } else if (!v.paused) v.pause(); }, { threshold: .4 }).observe(f);
   });
 
+  /* fees: the Sandia wash fades in while the section is on screen and fades out as it leaves */
+  $$('.fees__sandia').forEach(m => new IntersectionObserver(e => m.classList.toggle('is-on', e[0].isIntersecting), { threshold: .12 }).observe(m.parentNode));
+
   /* balloons: only the ones on screen move, and they rise gently with the scroll */
   { const B = $$('[data-bal]'), up = new Set(), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let on = 0;
     const lift = () => { on = 0; up.forEach(b => { const r = b.parentElement.getBoundingClientRect(), y = r.top + b.offsetTop + b.offsetHeight / 2; b.style.setProperty('--by', (Math.max(-1, Math.min(1, y / innerHeight - .5)) * 54).toFixed(1) + 'px'); }); };
