@@ -1,7 +1,5 @@
-# Design preview
+# Kyle Henry Dental & Wellness
 
-Work in progress. Not the live site.
+Live at https://kylehenrydental.com
 
-At launch: remove the `noindex` line near the top of `index.html`.
-
-At launch: submit https://kylehenrydental.com/sitemap.xml in Google Search Console (sitemap.xml and robots.txt are already in the repo, with the nested page addresses).
+This repo is the live site. Pages are indexable. The forwarding pages at the old flat addresses stay noindex.
