@@ -22,8 +22,9 @@ straight away without asking again:
    - Google Search Console: submit https://kylehenrydental.com/sitemap.xml and request indexing
      for the homepage and the main pages (his standing rule: new pages get submitted for indexing).
    - Remove the old preview link from anywhere it was shared.
-   - Contact form: from launch, requests go to the office inbox. Send one test request from the live site;
-     the office inbox gets an "Activate Form" email from FormSubmit that must be clicked once.
+   - Contact form: requests go to the practice's request service (a Google Apps Script web app owned by the
+     DYAD Google account). It adds a row to the request sheet, emails the team and sends the visitor a
+     confirmation. Who gets the emails is set in the script, not in this repo. Send one test request after any change.
 5. **Analytics follow-ups** (Google Tag Manager GTM-NH4KD4RJ, GA4 G-VC9F3VYWBQ; Tag Manager loads only after
    a visitor taps Accept all on the cookie card). Offer to do these in his Chrome:
    - Check it works: open the live site, tap Accept all, and confirm the visit shows in GA4 Realtime.

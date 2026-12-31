@@ -1,14 +1,7 @@
 /* KHDW · shared by every page: service menus and the request form */
 (() => {
-  /* Website requests go to the office inbox (FormSubmit). The office follows up by phone or email. */
-  const ENDPOINT = 'https://formsubmit.co/office@kylehenrydental.com';
-  const REPLY = 'Thank you for reaching out to Kyle Henry Dental & Wellness. We received your request, and a member of Dr. Henry\u2019s team will get back to you during office hours to learn what you\u2019re hoping for and find a time for your visit.\n\nOur hours are Monday to Wednesday, 7:30 am to 4:30 pm, and Thursday, 7:30 am to 3 pm. If you\u2019re in pain or would like to talk sooner, please call us at (505) 268-0046.\n\nPlease don\u2019t reply with private medical details. We\u2019ll talk those through with you directly.\n\nKyle Henry Dental & Wellness\n1109 Cardenas Dr NE, Albuquerque, NM 87110\nkylehenrydental.com';
-  /* Each request is also added as a row to the practice's request sheet (Google Apps Script). */
+  /* Website requests go to the practice's request service (Google Apps Script), which keeps the request sheet and emails the team. */
   const SHEET = 'https://script.google.com/macros/s/AKfycbzOcCIA460_kc8OwbqjTYFWS5AQ7_7Yj5-n4TkvsZI6btOT-sv2pN7pbi_Szn0ZGdpSjA/exec';
-  /* TEST-CC-START: until Vince says otherwise, every request goes to the DYAD inbox, copied to the office and the practice manager. go-live removes this block. */
-  const TEST_TO = 'https://formsubmit.co/' + atob('ZHlhZG1hcmtldGVjdHNAZ21haWwuY29t');
-  const TEST_CC = 'office@kylehenrydental.com,' + atob('a2FyZW5nQHNhbmNoZXpoZW5yeWRlbnRhbC5jb20=');
-  /* TEST-CC-END */
 
   /* ---- menus ---- */
   const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -149,7 +142,7 @@
     // our own friendly checks take over from the browser's (without scripts the browser's required-field checks still work)
     f.setAttribute('novalidate', '');
     // warm up the connection to the form service as soon as someone starts filling in the form (saves a second or so on a slow phone)
-    f.addEventListener('focusin', () => { if (document.querySelector('link[data-fs]')) return; const l = document.createElement('link'); l.rel = 'preconnect'; l.href = 'https://formsubmit.co'; l.dataset.fs = ''; document.head.append(l); }, { once: true });
+    f.addEventListener('focusin', () => { if (document.querySelector('link[data-fs]')) return; const l = document.createElement('link'); l.rel = 'preconnect'; l.href = 'https://script.google.com'; l.dataset.fs = ''; document.head.append(l); }, { once: true });
     const sendBtn = f.querySelector('[type=submit]'), sendHTML = sendBtn ? sendBtn.innerHTML : '';
     // coming back with the browser's Back button: the button reads "Request a visit" again and can be used
     addEventListener('pageshow', () => { delete f.dataset.busy; if (sendBtn) { sendBtn.innerHTML = sendHTML; sendBtn.removeAttribute('aria-disabled'); } f.removeAttribute('aria-busy'); });
@@ -181,13 +174,13 @@
       const set = (n, v) => { let i = f.querySelector('input[type=hidden][name="' + n + '"]'); if (!i) { i = document.createElement('input'); i.type = 'hidden'; i.name = n; f.append(i); } i.value = v; };
       const back = new URL(location.href); back.hash = ''; back.searchParams.set('sent', '1');
       if (f.id) back.hash = f.id; else { const s = f.closest('section[id]'); if (s) back.hash = s.id; }
-      set('_subject', (flag ? '[Check: possible spam] ' : '') + 'Website request: ' + (f.elements.interest ? f.elements.interest.value : 'A visit') + ' (' + f.elements.name.value.trim() + ')');
-      set('_template', 'table'); set('_autoresponse', REPLY); set('_next', back.href); set('_url', location.href.split('?')[0]);
-      if (typeof TEST_CC !== 'undefined' && TEST_CC) set('_cc', TEST_CC);
-      // copy the request to the sheet; keepalive lets it finish while the page moves on to the form service
-      try { const d = new URLSearchParams(); ['name', 'phone', 'email', 'interest', 'message', 'page', '_honey'].forEach(n => { if (f.elements[n]) d.append(n, f.elements[n].value); }); fetch(SHEET, { method: 'POST', mode: 'no-cors', keepalive: true, body: d }); } catch (_) {}
-      f.action = (typeof TEST_TO !== 'undefined' && TEST_TO) || ENDPOINT; f.method = 'post';
+      e.preventDefault();
       if (sendBtn) { sendBtn.innerHTML = 'Sending…'; sendBtn.setAttribute('aria-disabled', 'true'); }
+      // send to the practice's request service (Google Apps Script): it adds a row to the request sheet, emails the team and sends the visitor a confirmation
+      const d = new URLSearchParams(); ['name', 'phone', 'email', 'interest', 'message', 'page', '_honey'].forEach(n => { if (f.elements[n]) d.append(n, f.elements[n].value); });
+      d.append('flag', flag ? '1' : ''); d.append('url', location.href.split('?')[0]);
+      const fail = () => { delete f.dataset.busy; f.removeAttribute('aria-busy'); if (sendBtn) { sendBtn.innerHTML = sendHTML; sendBtn.removeAttribute('aria-disabled'); } say('Sorry, that didn\u2019t go through. Please try again, or call us at <a href="tel:+15052680046">(505) 268-0046</a>.'); };
+      fetch(SHEET, { method: 'POST', mode: 'no-cors', keepalive: true, body: d }).then(() => { location.href = back.href; }).catch(fail);
     });
     // back from the form service: say thank you where they left off
     if (new URLSearchParams(location.search).get('sent') === '1') {
