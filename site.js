@@ -3,6 +3,10 @@
   /* Website requests go to the office inbox (FormSubmit). The office follows up by phone or email. */
   const ENDPOINT = 'https://formsubmit.co/office@kylehenrydental.com';
   const REPLY = 'Thank you for reaching out to Kyle Henry Dental & Wellness. We received your request, and a member of Dr. Henry\u2019s team will get back to you during office hours to learn what you\u2019re hoping for and find a time for your visit.\n\nOur hours are Monday to Wednesday, 7:30 am to 4:30 pm, and Thursday, 7:30 am to 3 pm. If you\u2019re in pain or would like to talk sooner, please call us at (505) 268-0046.\n\nPlease don\u2019t reply with private medical details. We\u2019ll talk those through with you directly.\n\nKyle Henry Dental & Wellness\n1109 Cardenas Dr NE, Albuquerque, NM 87110\nkylehenrydental.com';
+  /* TEST-CC-START: until Vince says otherwise, every request goes to the DYAD inbox, copied to the office and the practice manager. go-live removes this block. */
+  const TEST_TO = 'https://formsubmit.co/' + atob('ZHlhZG1hcmtldGVjdHNAZ21haWwuY29t');
+  const TEST_CC = 'office@kylehenrydental.com,' + atob('a2FyZW5nQHNhbmNoZXpoZW5yeWRlbnRhbC5jb20=');
+  /* TEST-CC-END */
 
   /* ---- menus ---- */
   const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
