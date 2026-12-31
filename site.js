@@ -3,6 +3,8 @@
   /* Website requests go to the office inbox (FormSubmit). The office follows up by phone or email. */
   const ENDPOINT = 'https://formsubmit.co/office@kylehenrydental.com';
   const REPLY = 'Thank you for reaching out to Kyle Henry Dental & Wellness. We received your request, and a member of Dr. Henry\u2019s team will get back to you during office hours to learn what you\u2019re hoping for and find a time for your visit.\n\nOur hours are Monday to Wednesday, 7:30 am to 4:30 pm, and Thursday, 7:30 am to 3 pm. If you\u2019re in pain or would like to talk sooner, please call us at (505) 268-0046.\n\nPlease don\u2019t reply with private medical details. We\u2019ll talk those through with you directly.\n\nKyle Henry Dental & Wellness\n1109 Cardenas Dr NE, Albuquerque, NM 87110\nkylehenrydental.com';
+  /* Each request is also added as a row to the practice's request sheet (Google Apps Script). */
+  const SHEET = 'https://script.google.com/macros/s/AKfycbzOcCIA460_kc8OwbqjTYFWS5AQ7_7Yj5-n4TkvsZI6btOT-sv2pN7pbi_Szn0ZGdpSjA/exec';
   /* TEST-CC-START: until Vince says otherwise, every request goes to the DYAD inbox, copied to the office and the practice manager. go-live removes this block. */
   const TEST_TO = 'https://formsubmit.co/' + atob('ZHlhZG1hcmtldGVjdHNAZ21haWwuY29t');
   const TEST_CC = 'office@kylehenrydental.com,' + atob('a2FyZW5nQHNhbmNoZXpoZW5yeWRlbnRhbC5jb20=');
@@ -182,6 +184,8 @@
       set('_subject', (flag ? '[Check: possible spam] ' : '') + 'Website request: ' + (f.elements.interest ? f.elements.interest.value : 'A visit') + ' (' + f.elements.name.value.trim() + ')');
       set('_template', 'table'); set('_autoresponse', REPLY); set('_next', back.href); set('_url', location.href.split('?')[0]);
       if (typeof TEST_CC !== 'undefined' && TEST_CC) set('_cc', TEST_CC);
+      // copy the request to the sheet; keepalive lets it finish while the page moves on to the form service
+      try { const d = new URLSearchParams(); ['name', 'phone', 'email', 'interest', 'message', 'page', '_honey'].forEach(n => { if (f.elements[n]) d.append(n, f.elements[n].value); }); fetch(SHEET, { method: 'POST', mode: 'no-cors', keepalive: true, body: d }); } catch (_) {}
       f.action = (typeof TEST_TO !== 'undefined' && TEST_TO) || ENDPOINT; f.method = 'post';
       if (sendBtn) { sendBtn.innerHTML = 'Sending…'; sendBtn.setAttribute('aria-disabled', 'true'); }
     });
