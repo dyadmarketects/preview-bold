@@ -9,8 +9,6 @@ const cl = v => Math.max(0, Math.min(1, v)), ez = v => v * v * (3 - 2 * v), mix 
 /* never leave the hero empty: a picture of the model stands in when 3D is blocked, fails or is slow (Edge security mode, graphics acceleration off, old PCs) */
 let still = document.querySelector('.sh__m .m3still'), live = false, why = 'loading';
 const fromStill = !!still; // the picture is already up: the 3D takes over in place instead of flying in again
-/* the 3D waits for the picture to finish popping in, then fades in over it while the picture stays solid underneath */
-let held = fromStill; if (still) { const an = still.getAnimations ? still.getAnimations().find(x => x.animationName === 'stillin') : null; if (an && an.playState !== 'finished') an.finished.then(() => { held = false; }, () => { held = false; }); else held = false; setTimeout(() => { held = false; }, 1600); }
 const note = m => { why = m; document.documentElement.dataset.model3d = m; if (/[?&]check3d/.test(location.search)) { let b = document.getElementById('c3d'); if (!b) { b = document.createElement('div'); b.id = 'c3d'; b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:999;max-width:90vw;padding:12px 16px;border-radius:12px;background:#243254;color:#fff;font:500 15px/1.4 sans-serif'; document.body.append(b); } b.textContent = '3D check: ' + m; } };
 const showStill = () => {
   if (still || live) return; const host = document.querySelector('.sh__m'), slug = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).pop(); if (!host || !slug) return;
@@ -145,8 +143,8 @@ async function start() {
     rig.updateMatrixWorld(true);
     clips.forEach(q => q.l.forEach((pl, i) => q.w[i].copy(pl).applyMatrix4(q.h.matrixWorld)));
     const gone = !B || wait ? 0 : cl((innerHeight * .42 - (b.top + b.height / 2)) / (innerHeight * .3));
-    if (!seen && !held) seen = now;
-    R.domElement.style.opacity = (cl(I * 5) * (fromStill && !RM ? (seen ? ez(cl((now - seen) / 700)) : 0) : 1) * mix(1, wait || parts.cap || parts.drop ? 1 : .62, k) * (1 - gone) * (mob() ? 1 - .72 * Math.sin(k * Math.PI) ** .7 : 1)).toFixed(3);
+    if (!seen) seen = now;
+    R.domElement.style.opacity = (cl(I * 5) * (fromStill && !RM ? ez(cl((now - seen) / 700)) : 1) * mix(1, wait || parts.cap || parts.drop ? 1 : .62, k) * (1 - gone) * (mob() ? 1 - .72 * Math.sin(k * Math.PI) ** .7 : 1)).toFixed(3);
     R.render(scene, cam);
   };
   window.__draw = draw;
@@ -163,7 +161,7 @@ async function start() {
   /* watchdog: if frames come slower than ~12 a second for a second or two, stop the 3D for good and show the picture */
   let last = 0, n = 0, sum = 0, worst = 0; document.addEventListener('visibilitychange', () => { last = 0; });
   const bail = m => { dead = true; live = false; window.__t3d && (window.__t3d.bail = n); try { R.setAnimationLoop(null); R.dispose(); R.forceContextLoss(); } catch (e) {} R.domElement.remove(); note(m); showStill(); };
-  const loop = ts => { if (dead) return; if (!window.__hold) requestAnimationFrame(loop); if (on && !document.hidden) { if (last && ts - last < 4000) { const d = ts - last; n++; sum += d; worst = Math.max(worst, d); if (n > 2 && d > 700 || n >= 15 && sum / n > 85) return bail('3D too slow on this computer, showing a picture'); if (n >= 15) { n = 0; sum = 0; worst = 0; } } last = ts; draw(); if (!live && !checked) live = true; if (live && still && (RM || !fromStill || seen && (window.__now ? window.__now() : performance.now()) - seen > 760)) { const o = still; still = null; o.classList.add('bye'); setTimeout(() => o.remove(), 500); } if (!RM || !checked) verify(); } else last = 0; }; requestAnimationFrame(loop);
+  const loop = ts => { if (dead) return; if (!window.__hold) requestAnimationFrame(loop); if (on && !document.hidden) { if (last && ts - last < 4000) { const d = ts - last; n++; sum += d; worst = Math.max(worst, d); if (n > 2 && d > 700 || n >= 15 && sum / n > 85) return bail('3D too slow on this computer, showing a picture'); if (n >= 15) { n = 0; sum = 0; worst = 0; } } last = ts; draw(); if (!live && !checked) { live = true; if (still) { const o = still; still = null; o.classList.add('bye'); setTimeout(() => o.remove(), 500); } } if (!RM || !checked) verify(); } else last = 0; }; requestAnimationFrame(loop);
 }
 
 /* see-through mint plastic with a real spool of floss turning inside it */
