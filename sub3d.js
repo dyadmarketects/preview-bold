@@ -7,12 +7,12 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, S = window.__
 const mob = () => innerWidth < 861, base = new URL('./assets/', import.meta.url);
 const cl = v => Math.max(0, Math.min(1, v)), ez = v => v * v * (3 - 2 * v), mix = (a, b, k) => a + (b - a) * k;
 /* never leave the hero empty: a picture of the model stands in when 3D is blocked, fails or is slow (Edge security mode, graphics acceleration off, old PCs) */
-let still = document.querySelector('.sh__m .m3still'), live = false, why = 'loading';
+let still = document.querySelector('.sh__m .m3still'), live = false, why = 'loading', stillSrc = '';
 const fromStill = !!still; // the picture is already up: the 3D takes over in place instead of flying in again
 const note = m => { why = m; document.documentElement.dataset.model3d = m; if (/[?&]check3d/.test(location.search)) { let b = document.getElementById('c3d'); if (!b) { b = document.createElement('div'); b.id = 'c3d'; b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:999;max-width:90vw;padding:12px 16px;border-radius:12px;background:#243254;color:#fff;font:500 15px/1.4 sans-serif'; document.body.append(b); } b.textContent = '3D check: ' + m; } };
 const showStill = () => {
-  if (still || live) return; const host = document.querySelector('.sh__m'), slug = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).pop(); if (!host || !slug) return;
-  still = new Image(); still.className = 'm3still'; still.alt = ''; still.src = new URL('./img/still/' + slug + '.webp', import.meta.url).href; host.append(still);
+  if (still) still.classList.add('solo'); if (still || live) return; const host = document.querySelector('.sh__m'), slug = location.pathname.replace(/index\.html$/, '').split('/').filter(Boolean).pop(); if (!host || !slug) return;
+  still = new Image(); still.className = 'm3still solo'; still.alt = ''; still.src = stillSrc || new URL('./img/still/' + slug + '.webp', import.meta.url).href; host.append(still);
 };
 const gpuOK = () => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2', { failIfMajorPerformanceCaveat: true }) || c.getContext('webgl', { failIfMajorPerformanceCaveat: true }); if (!g) return false; const e = g.getExtension('WEBGL_debug_renderer_info'), r = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; const x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); return !/swiftshader|llvmpipe|lavapipe|softpipe|software|basic render|microsoft basic|warp/i.test(r); } catch (e) { return false; } };
 const plain = async () => (await import('./vendor/meshopt-plain.js')).MeshoptDecoder;
@@ -120,12 +120,12 @@ async function start() {
   const draw = () => {
     const w = layer.clientWidth, h = layer.clientHeight, lay = layer.getBoundingClientRect();
     if (w !== W || h !== H) { W = w; H = h; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-    const now = window.__now ? window.__now() : performance.now(), t = RM ? 0 : (now - t0) / 1000, a = A.getBoundingClientRect(), b = B ? B.getBoundingClientRect() : a;
+    const now = window.__now ? window.__now() : performance.now(), t = RM ? 0 : (fromStill ? (!seen && (seen = now), now - seen) : now - t0) / 1000, a = A.getBoundingClientRect(), b = B ? B.getBoundingClientRect() : a;
     const ay = a.top + a.height / 2 + scrollY, by = b.top + b.height / 2 + scrollY;
     const s0 = Math.max(0, ay - innerHeight * .5), s1 = Math.max(s0 + 1, by - innerHeight * .5), k = B ? ez(cl((scrollY - s0) / (s1 - s0))) : 0;
     const px = mix(a.left + a.width / 2, b.left + b.width / 2, k) - lay.left, py = mix(a.top + a.height / 2, b.top + b.height / 2, k) - lay.top;
     const size = mix(a.width * .8 * big, b.width * .94, k), vh = 2 * cam.position.z * Math.tan(cam.fov * Math.PI / 360), I = arrive();
-    sx += (mx - sx) * .06; sy += (my - sy) * .06;
+    if (!fromStill || seen) { sx += (mx - sx) * .06; sy += (my - sy) * .06; } /* motion starts at the handoff, so the first frame matches the picture */
     rig.position.set((px - W / 2) / H * vh, -(py - H / 2) / H * vh + Math.sin(t * 1.1) * .045 - (1 - out(I)) * size / H * vh * .95 + Math.sin(I * Math.PI) * .12, (1 - out(I)) * -2.5);
     rig.position.x += Math.sin((1 - out(I)) * Math.PI) * size / H * vh * .34;
     rig.scale.setScalar(Math.max(.0001, size / H * vh * (.12 + .88 * back(I))));
@@ -143,7 +143,7 @@ async function start() {
     rig.updateMatrixWorld(true);
     clips.forEach(q => q.l.forEach((pl, i) => q.w[i].copy(pl).applyMatrix4(q.h.matrixWorld)));
     const gone = !B || wait ? 0 : cl((innerHeight * .42 - (b.top + b.height / 2)) / (innerHeight * .3));
-    if (!seen) seen = now;
+    
     R.domElement.style.opacity = (cl(I * 5) * (fromStill && !RM ? ez(cl((now - seen) / 700)) : 1) * mix(1, wait || parts.cap || parts.drop ? 1 : .62, k) * (1 - gone) * (mob() ? 1 - .72 * Math.sin(k * Math.PI) ** .7 : 1)).toFixed(3);
     R.render(scene, cam);
   };
@@ -161,7 +161,7 @@ async function start() {
   /* watchdog: if frames come slower than ~12 a second for a second or two, stop the 3D for good and show the picture */
   let last = 0, n = 0, sum = 0, worst = 0, fading = null, fadeT = 0; document.addEventListener('visibilitychange', () => { last = 0; });
   const bail = m => { dead = true; live = false; window.__t3d && (window.__t3d.bail = n); try { R.setAnimationLoop(null); R.dispose(); R.forceContextLoss(); } catch (e) {} R.domElement.remove(); note(m); showStill(); };
-  const loop = ts => { if (dead) return; if (!window.__hold) requestAnimationFrame(loop); if (on && !document.hidden) { if (last && ts - last < 4000) { const d = ts - last; n++; sum += d; worst = Math.max(worst, d); if (n > 2 && d > 700 || n >= 15 && sum / n > 85) return bail('3D too slow on this computer, showing a picture'); if (n >= 15) { n = 0; sum = 0; worst = 0; } } last = ts; draw(); if (!live && !checked) { live = true; if (still) { fading = still; still = null; fadeT = ts; } } if (fading) { const go = +R.domElement.style.opacity || 0; if (RM || go >= .9 || ts - fadeT > 1000) { fading.remove(); fading = null; } else fading.style.opacity = Math.max(0, 1 - .1 / (1 - go)).toFixed(3); } /* the picture fades only as fast as the model fills in, so at least 90% of the image is always on screen */ if (!RM || !checked) verify(); } else last = 0; }; requestAnimationFrame(loop);
+  const loop = ts => { if (dead) return; if (!window.__hold) requestAnimationFrame(loop); if (on && !document.hidden) { if (last && ts - last < 4000) { const d = ts - last; n++; sum += d; worst = Math.max(worst, d); if (n > 2 && d > 700 || n >= 15 && sum / n > 85) return bail('3D too slow on this computer, showing a picture'); if (n >= 15) { n = 0; sum = 0; worst = 0; } } last = ts; draw(); if (!live && !checked) { live = true; if (still) { fading = still; stillSrc = still.currentSrc || still.src; still = null; fadeT = ts; } } if (fading) { const go = +R.domElement.style.opacity || 0; if (RM || go >= .9 || ts - fadeT > 1000) { fading.remove(); fading = null; } else fading.style.opacity = Math.max(0, 1 - .1 / (1 - go)).toFixed(3); } /* the picture fades only as fast as the model fills in, so at least 90% of the image is always on screen */ if (!RM || !checked) verify(); } else last = 0; }; requestAnimationFrame(loop);
 }
 
 /* see-through mint plastic with a real spool of floss turning inside it */
